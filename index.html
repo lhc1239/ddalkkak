@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="딸-깍">
 <meta name="theme-color" content="#0f1311">
-<title>딸-깍 PRO — 초보자 스마트 노출계 · 초망원 · 한글 광해지도</title>
+<title>딸-깍 PRO v5 — Sony α6400 & 천체·광해·노출 시뮬레이터</title>
 <link rel="apple-touch-icon" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'><rect width='180' height='180' rx='40' fill='%23141a16'/><circle cx='90' cy='90' r='56' fill='none' stroke='%23f3b33d' stroke-width='10'/><circle cx='90' cy='90' r='24' fill='%23f3b33d'/><circle cx='128' cy='52' r='8' fill='%234ade80'/></svg>">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <style>
@@ -32,33 +32,20 @@
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
-    margin: 0;
-    padding: 0;
-    background: var(--bg-main);
-    color: var(--text-main);
+    margin: 0; padding: 0;
+    background: var(--bg-main); color: var(--text-main);
     font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", sans-serif;
-    overflow-x: hidden;
-    -webkit-text-size-adjust: 100%;
+    overflow-x: hidden; -webkit-text-size-adjust: 100%;
   }
   body {
     padding-top: calc(var(--sat) + 8px);
     padding-bottom: calc(var(--sab) + 88px);
-    user-select: none;
-    -webkit-user-select: none;
+    user-select: none; -webkit-user-select: none;
   }
-  .container {
-    max-width: 500px;
-    margin: 0 auto;
-    padding: 0 14px;
-  }
+  .container { max-width: 500px; margin: 0 auto; padding: 0 14px; }
 
   /* Header */
-  .app-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 6px 0 10px;
-  }
+  .app-header { display: flex; align-items: center; justify-content: space-between; padding: 6px 0 10px; }
   .brand-wrap { display: flex; align-items: center; gap: 10px; }
   .brand-logo {
     width: 38px; height: 38px; border-radius: 11px;
@@ -77,121 +64,77 @@
 
   /* Kit Bar */
   .kit-bar {
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 10px 12px;
-    margin-bottom: 12px;
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 16px; padding: 10px 12px; margin-bottom: 12px;
     display: flex; flex-direction: column; gap: 8px;
   }
-  .kit-top {
-    display: flex; justify-content: space-between; align-items: center;
-    font-size: 11px; color: var(--text-sub); font-weight: 600;
-  }
+  .kit-top { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--text-sub); font-weight: 600; }
   .kit-pills { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
   .kit-pill {
-    background: var(--bg-card-alt);
-    border: 1.5px solid transparent;
-    border-radius: 11px;
-    padding: 8px 10px;
-    text-align: left;
-    color: var(--text-main);
-    cursor: pointer;
-    transition: all 0.15s ease;
+    background: var(--bg-card-alt); border: 1.5px solid transparent;
+    border-radius: 11px; padding: 8px 9px; text-align: left;
+    color: var(--text-main); cursor: pointer; transition: all 0.15s ease;
   }
-  .kit-pill.active {
-    background: var(--accent);
-    color: #111;
-    border-color: var(--accent);
-  }
-  .kit-pill-title { font-size: 12px; font-weight: 800; display: block; }
-  .kit-pill-desc { font-size: 10px; opacity: 0.8; margin-top: 2px; display: block; }
+  .kit-pill.active { background: var(--accent); color: #111; border-color: var(--accent); }
+  .kit-pill-title { font-size: 11.5px; font-weight: 800; display: block; }
+  .kit-pill-desc { font-size: 9.8px; opacity: 0.82; margin-top: 2px; display: block; }
 
   /* Teleconverter Bar */
   .tc-bar {
-    display: none;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    background: rgba(96, 165, 250, 0.1);
-    border: 1.5px solid rgba(96, 165, 250, 0.35);
-    border-radius: 12px;
-    padding: 9px 11px;
-    cursor: pointer;
+    display: none; align-items: center; justify-content: space-between; gap: 8px;
+    background: rgba(96, 165, 250, 0.1); border: 1.5px solid rgba(96, 165, 250, 0.35);
+    border-radius: 12px; padding: 9px 11px; cursor: pointer;
   }
   .tc-bar.visible { display: flex; }
-  .tc-bar.on {
-    background: rgba(243, 179, 61, 0.18);
-    border-color: var(--accent);
-  }
+  .tc-bar.on { background: rgba(243, 179, 61, 0.18); border-color: var(--accent); }
   .tc-switch {
     min-width: 52px; height: 28px; border-radius: 14px;
     background: #334155; padding: 3px;
     display: flex; align-items: center; transition: 0.2s;
   }
   .tc-bar.on .tc-switch { background: var(--accent); justify-content: flex-end; }
-  .tc-knob {
-    width: 22px; height: 22px; border-radius: 50%;
-    background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,0.4);
-  }
+  .tc-knob { width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,0.4); }
 
   /* Sub-tab Pills */
   .sub-tabs {
-    display: flex; gap: 6px;
-    background: var(--bg-card);
-    padding: 4px; border-radius: 13px;
-    border: 1px solid var(--border);
-    margin-bottom: 12px;
+    display: flex; gap: 5px; background: var(--bg-card);
+    padding: 4px; border-radius: 13px; border: 1px solid var(--border); margin-bottom: 12px;
   }
   .sub-tab-btn {
     flex: 1; border: none; background: transparent;
-    color: var(--text-sub); font-size: 12px; font-weight: 800;
-    padding: 8px 6px; border-radius: 9px; cursor: pointer;
-    transition: 0.15s;
+    color: var(--text-sub); font-size: 11.5px; font-weight: 800;
+    padding: 8px 4px; border-radius: 9px; cursor: pointer; transition: 0.15s;
   }
   .sub-tab-btn.active { background: var(--accent); color: #111; }
   .sub-pane { display: none; }
   .sub-pane.active { display: block; }
 
   /* Cards */
-  .card {
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: 18px;
-    padding: 15px;
-    margin-bottom: 12px;
-  }
+  .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 18px; padding: 15px; margin-bottom: 12px; }
   .hero-banner {
     background: linear-gradient(180deg, var(--bg-forest) 0%, #151e18 100%);
     border: 1px solid rgba(243, 179, 61, 0.24);
-    border-radius: 18px;
-    padding: 15px;
-    margin-bottom: 12px;
-    position: relative;
-    overflow: hidden;
+    border-radius: 18px; padding: 15px; margin-bottom: 12px;
+    position: relative; overflow: hidden;
   }
   .callout-bar { border-left: 3.5px solid var(--accent); padding-left: 10px; margin-bottom: 12px; }
   .callout-title { font-size: 15px; font-weight: 800; line-height: 1.35; color: #fff; }
   .callout-sub { font-size: 12px; color: var(--text-sub); margin-top: 3px; line-height: 1.4; }
 
-  /* Warning Box */
   .warn-box {
-    background: rgba(248, 113, 113, 0.12);
-    border: 1px solid rgba(248, 113, 113, 0.45);
-    border-radius: 12px;
-    padding: 9px 11px;
-    font-size: 12px;
-    color: #fecaca;
-    line-height: 1.45;
-    margin-top: 10px;
+    background: rgba(248, 113, 113, 0.12); border: 1px solid rgba(248, 113, 113, 0.45);
+    border-radius: 12px; padding: 9px 11px; font-size: 12px; color: #fecaca;
+    line-height: 1.45; margin-top: 10px;
+  }
+  .info-box {
+    background: rgba(96, 165, 250, 0.12); border: 1px solid rgba(96, 165, 250, 0.4);
+    border-radius: 12px; padding: 9px 11px; font-size: 12px; color: #dbeafe;
+    line-height: 1.45; margin-top: 10px;
   }
 
   /* Controls & Stepper */
   .ctrl-row { margin-top: 12px; }
-  .ctrl-label-row {
-    display: flex; justify-content: space-between;
-    font-size: 12px; color: var(--text-sub); margin-bottom: 6px; font-weight: 600;
-  }
+  .ctrl-label-row { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-sub); margin-bottom: 6px; font-weight: 600; }
   .stepper-group { display: flex; align-items: center; gap: 8px; }
   .step-btn {
     width: 44px; height: 44px; border-radius: 12px;
@@ -210,19 +153,13 @@
   input[type=number], input[type=date], select {
     background: var(--bg-card-alt); color: #fff;
     border: 1px solid var(--border); border-radius: 10px;
-    padding: 8px 10px; font-weight: 700; font-size: 13px;
-    font-family: inherit;
+    padding: 8px 10px; font-weight: 700; font-size: 13px; font-family: inherit;
   }
 
   /* Metrics Grid */
   .metrics-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-top: 10px; }
   .metrics-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; margin-top: 10px; }
-  .metric-box {
-    background: var(--bg-card-alt);
-    border-radius: 12px;
-    padding: 9px 10px;
-    border: 1px solid var(--border);
-  }
+  .metric-box { background: var(--bg-card-alt); border-radius: 12px; padding: 9px 10px; border: 1px solid var(--border); }
   .metric-label { font-size: 10.5px; color: var(--text-sub); margin-bottom: 3px; }
   .metric-val { font-size: 16px; font-weight: 800; color: #fff; line-height: 1.25; }
   .metric-val.highlight { color: var(--accent); }
@@ -255,34 +192,27 @@
   .intent-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 10px 0; }
   .intent-btn {
     background: var(--bg-card-alt); border: 1.5px solid var(--border);
-    color: var(--text-main); padding: 10px; border-radius: 12px;
-    text-align: left; cursor: pointer;
+    color: var(--text-main); padding: 10px; border-radius: 12px; text-align: left; cursor: pointer;
   }
   .intent-btn.active { border-color: var(--accent); background: var(--accent-soft); }
   .dial-card {
     background: linear-gradient(135deg, #232c27, #181e1b);
-    border: 1.5px solid var(--accent); border-radius: 16px;
-    padding: 14px; margin-top: 12px;
+    border: 1.5px solid var(--accent); border-radius: 16px; padding: 14px; margin-top: 12px;
   }
   .dial-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; }
-  .dial-item {
-    background: rgba(0,0,0,0.35); border-radius: 10px; padding: 8px 4px;
-    text-align: center; border: 1px solid var(--border);
-  }
+  .dial-item { background: rgba(0,0,0,0.35); border-radius: 10px; padding: 8px 4px; text-align: center; border: 1px solid var(--border); }
   .dial-item-lbl { font-size: 10px; color: var(--text-sub); }
   .dial-item-val { font-size: 14px; font-weight: 900; color: var(--accent); margin-top: 3px; }
   .step-guide-list { margin: 12px 0 0; padding: 0; list-style: none; }
   .step-guide-list li {
     font-size: 12.5px; line-height: 1.45; padding: 7px 0;
-    border-bottom: 1px solid var(--border);
-    display: flex; gap: 8px; align-items: flex-start;
+    border-bottom: 1px solid var(--border); display: flex; gap: 8px; align-items: flex-start;
   }
   .step-guide-list li:last-child { border-bottom: none; }
   .step-badge {
     background: var(--accent); color: #111; font-size: 11px; font-weight: 900;
     width: 20px; height: 20px; border-radius: 50%;
-    display: inline-flex; align-items: center; justify-content: center;
-    flex-shrink: 0; margin-top: 1px;
+    display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px;
   }
 
   /* Scroll Chips */
@@ -294,26 +224,17 @@
   .sample-chip {
     background: var(--bg-card-alt); border: 1px solid var(--border);
     color: var(--text-sub); padding: 6px 11px; border-radius: 20px;
-    font-size: 11px; font-weight: 700; white-space: nowrap; cursor: pointer;
-    flex-shrink: 0;
+    font-size: 11px; font-weight: 700; white-space: nowrap; cursor: pointer; flex-shrink: 0;
   }
   .sample-chip.active { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
 
   /* Timer Display */
   .timer-big {
     font-size: 46px; font-weight: 900; text-align: center;
-    font-variant-numeric: tabular-nums;
-    color: var(--accent); letter-spacing: 1px;
-    margin: 10px 0 6px;
+    font-variant-numeric: tabular-nums; color: var(--accent); letter-spacing: 1px; margin: 10px 0 6px;
   }
-  .timer-bar-wrap {
-    width: 100%; height: 8px; background: rgba(255,255,255,0.1);
-    border-radius: 6px; overflow: hidden; margin-bottom: 12px;
-  }
-  .timer-bar-fill {
-    height: 100%; width: 0%; background: var(--green);
-    transition: width 0.2s linear;
-  }
+  .timer-bar-wrap { width: 100%; height: 8px; background: rgba(255,255,255,0.1); border-radius: 6px; overflow: hidden; margin-bottom: 12px; }
+  .timer-bar-fill { height: 100%; width: 0%; background: var(--green); transition: width 0.2s linear; }
 
   /* Checklist */
   .stack-item {
@@ -323,42 +244,25 @@
   }
   .stack-item.checked { background: rgba(74, 222, 128, 0.1); border-color: rgba(74, 222, 128, 0.45); }
   .stack-check {
-    width: 24px; height: 24px; border-radius: 50%;
-    border: 2px solid var(--text-sub);
+    width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--text-sub);
     display: flex; align-items: center; justify-content: center;
     font-weight: 900; font-size: 13px; color: #111; flex-shrink: 0;
   }
   .stack-item.checked .stack-check { background: var(--green); border-color: var(--green); }
 
   /* Map */
-  #lpMap {
-    width: 100%; height: 320px; border-radius: 14px;
-    border: 1px solid var(--border); background: #0d1210;
-    z-index: 1; overflow: hidden;
-  }
-  .bortle-legend {
-    display: flex; border-radius: 8px; overflow: hidden; height: 12px; margin-top: 8px;
-    border: 1px solid var(--border);
-  }
+  #lpMap { width: 100%; height: 320px; border-radius: 14px; border: 1px solid var(--border); background: #0d1210; z-index: 1; overflow: hidden; }
+  .bortle-legend { display: flex; border-radius: 8px; overflow: hidden; height: 12px; margin-top: 8px; border: 1px solid var(--border); }
   .bortle-legend div { flex: 1; }
-  .bortle-labels {
-    display: flex; justify-content: space-between;
-    font-size: 9.5px; color: var(--text-sub); margin-top: 3px;
-  }
+  .bortle-labels { display: flex; justify-content: space-between; font-size: 9.5px; color: var(--text-sub); margin-top: 3px; }
 
   /* Bottom Navigation */
   .bottom-nav {
     position: fixed; bottom: 0; left: 0; right: 0;
-    background: rgba(16, 21, 18, 0.96);
-    backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
-    border-top: 1px solid var(--border);
-    padding: 6px 4px calc(var(--sab) + 6px);
-    z-index: 1000;
+    background: rgba(16, 21, 18, 0.96); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    border-top: 1px solid var(--border); padding: 6px 4px calc(var(--sab) + 6px); z-index: 1000;
   }
-  .nav-inner {
-    max-width: 500px; margin: 0 auto;
-    display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px;
-  }
+  .nav-inner { max-width: 500px; margin: 0 auto; display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px; }
   .nav-tab {
     background: transparent; border: none; color: var(--text-sub);
     padding: 6px 2px; border-radius: 10px;
@@ -374,14 +278,12 @@
   /* Modal */
   .modal-backdrop {
     position: fixed; inset: 0; background: rgba(0,0,0,0.78);
-    display: none; align-items: center; justify-content: center;
-    padding: 16px; z-index: 2000;
+    display: none; align-items: center; justify-content: center; padding: 16px; z-index: 2000;
   }
   .modal-backdrop.open { display: flex; }
   .modal-sheet {
     background: #fff; color: #111; border-radius: 18px;
-    max-width: 420px; width: 100%; padding: 18px;
-    max-height: 85vh; overflow-y: auto;
+    max-width: 420px; width: 100%; padding: 18px; max-height: 85vh; overflow-y: auto;
   }
   .hf-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 12.5px; }
   .hf-table th, .hf-table td { padding: 6px 4px; text-align: left; border-bottom: 1px solid #e5e7eb; }
@@ -395,8 +297,8 @@
     <div class="brand-wrap">
       <div class="brand-logo">딸깍</div>
       <div>
-        <div class="brand-title">딸-깍 <span class="brand-badge">PRO v4</span></div>
-        <div class="brand-sub">노출계 · 1.7× 초망원 · 릴리즈 · 한글 광해지도</div>
+        <div class="brand-title">딸-깍 <span class="brand-badge">PRO v5</span></div>
+        <div class="brand-sub">α6400 24.2MP · 16/35/55-210(1.7×) · 광해지도</div>
       </div>
     </div>
     <button class="btn-secondary" style="padding:7px 10px;font-size:11px;" onclick="openInstallModal()">📲 설치법</button>
@@ -406,32 +308,41 @@
   <section class="kit-bar">
     <div class="kit-top">
       <span>내 장비 선택 (모든 탭에 실시간 연동)</span>
-      <span id="activeSensorBadge" style="color:var(--accent);">APS-C · 20.1MP · 3.92µm</span>
+      <span id="activeSensorBadge" style="color:var(--accent);">α6400 · 24.2MP · 3.91µm</span>
     </div>
     <div class="kit-pills">
-      <button class="kit-pill active" data-kit="a5000_35" onclick="selectKit('a5000_35')">
-        <span class="kit-pill-title">📷 a5000 + 35mm F1.8</span>
-        <span class="kit-pill-desc">인물·실내·은하수 (환산 54mm)</span>
+      <button class="kit-pill active" data-kit="a6400_16" onclick="selectKit('a6400_16')">
+        <span class="kit-pill-title">🌌 α6400 + 16mm F2.8</span>
+        <span class="kit-pill-desc">은하수·별궤적·풍경 (환산 24mm)</span>
       </button>
-      <button class="kit-pill" data-kit="a5000_55210" onclick="selectKit('a5000_55210')">
-        <span class="kit-pill-title">🔭 a5000 + 55-210mm</span>
-        <span class="kit-pill-desc">망원·차량·달 (F4.5-6.3)</span>
+      <button class="kit-pill" data-kit="a6400_35" onclick="selectKit('a6400_35')">
+        <span class="kit-pill-title">📷 α6400 + 35mm F1.8</span>
+        <span class="kit-pill-desc">인물·야경·리얼타임 Eye AF (53mm)</span>
+      </button>
+      <button class="kit-pill" data-kit="a6400_55210" onclick="selectKit('a6400_55210')">
+        <span class="kit-pill-title">🔭 α6400 + 55-210mm</span>
+        <span class="kit-pill-desc">망원·달·차량패닝 (F4.5-6.3)</span>
       </button>
       <button class="kit-pill" data-kit="pocket_20" onclick="selectKit('pocket_20')">
-        <span class="kit-pill-title">🎥 포켓4P · 20mm F2.0</span>
-        <span class="kit-pill-desc">1인치 광각 브이로그·풍경</span>
+        <span class="kit-pill-title">🎥 포켓4P · 20mm / 60mm</span>
+        <span class="kit-pill-desc">1인치 짐벌 브이로그·클로즈업</span>
       </button>
-      <button class="kit-pill" data-kit="pocket_60" onclick="selectKit('pocket_60')">
-        <span class="kit-pill-title">🎬 포켓4P · 60mm F2.8</span>
-        <span class="kit-pill-desc">1인치 망원 인물·클로즈업</span>
-      </button>
+    </div>
+
+    <!-- Pocket 4P Focal Switch (20mm vs 60mm) -->
+    <div id="pocketFocalBar" class="tc-bar" onclick="togglePocketFocal()">
+      <div>
+        <div style="font-size:12.5px;font-weight:800;color:#fff;">🎥 오즈모 포켓 4 Pro 화각 전환</div>
+        <div id="pocketSub" style="font-size:10.5px;color:var(--text-sub);margin-top:2px;">현재 20mm 광각 (F2.0) — 터치 시 60mm 망원(F2.8) 전환</div>
+      </div>
+      <div class="tc-switch"><div class="tc-knob"></div></div>
     </div>
 
     <!-- Sony 1.7x Teleconverter Toggle (Shown when 55-210mm selected) -->
     <div id="tcToggleBar" class="tc-bar" onclick="toggleTeleconverter()">
       <div>
         <div style="font-size:12.5px;font-weight:800;color:#fff;">🔭 소니 1.7× 텔레컨버터 (VCL-HG1758)</div>
-        <div id="tcStatusSub" style="font-size:10.5px;color:var(--text-sub);margin-top:2px;">장착 OFF · 기본 55-210mm (환산 84-321mm)</div>
+        <div id="tcStatusSub" style="font-size:10.5px;color:var(--text-sub);margin-top:2px;">장착 OFF · 기본 55-210mm (환산 83-319mm)</div>
       </div>
       <div class="tc-switch"><div class="tc-knob"></div></div>
     </div>
@@ -441,8 +352,8 @@
   <div id="tab-meter" class="tab-pane active">
     <div class="hero-banner">
       <div class="callout-bar">
-        <div class="callout-title">폰으로 찍으면 내 카메라 다이얼 정답을 바로 알려드려요</div>
-        <div class="callout-sub">아이폰 사진의 EXIF(ISO·셔터속도)와 밝기(EV)를 분석해 초보자도 3초 만에 맞춥니다</div>
+        <div class="callout-title">폰으로 찍으면 내 α6400 다이얼 정답을 바로 알려드려요</div>
+        <div class="callout-sub">아이폰 사진의 EXIF(ISO·셔터)와 밝기(EV)를 분석해 α6400 전용 모드·ISO AUTO 최소셔터까지 안내합니다</div>
       </div>
 
       <input type="file" id="cameraInput" accept="image/*" capture="environment" style="display:none" onchange="handlePhotoUpload(event)">
@@ -457,14 +368,14 @@
         <button class="btn-secondary" onclick="document.getElementById('albumInput').click()">🖼️ 앨범 사진 불러오기</button>
       </div>
 
-      <div style="font-size:11px;color:var(--text-sub);margin-top:12px;font-weight:700;">👇 사진 없이 상황별 노출계 바로 테스트</div>
+      <div style="font-size:11px;color:var(--text-sub);margin-top:12px;font-weight:700;">👇 사진 없이 상황별 α6400 노출계 바로 테스트</div>
       <div class="sample-scroll">
-        <button class="sample-chip active" onclick="loadSampleScene('indoor_cafe', this)">☕ 실내 카페/아이</button>
+        <button class="sample-chip active" onclick="loadSampleScene('milky_way', this)">🌌 16mm 은하수(14.5s)</button>
+        <button class="sample-chip" onclick="loadSampleScene('indoor_cafe', this)">☕ 실내 카페/아이(35mm)</button>
         <button class="sample-chip" onclick="loadSampleScene('day_portrait', this)">🌿 야외 주간 인물</button>
-        <button class="sample-chip" onclick="loadSampleScene('day_landscape', this)">⛰️ 맑은 날 풍경</button>
+        <button class="sample-chip" onclick="loadSampleScene('day_landscape', this)">⛰️ 16mm 주간 풍경</button>
         <button class="sample-chip" onclick="loadSampleScene('car_panning', this)">🚗 주행 차량 패닝</button>
-        <button class="sample-chip" onclick="loadSampleScene('night_street', this)">🌃 밤거리 야경</button>
-        <button class="sample-chip" onclick="loadSampleScene('milky_way', this)">🌌 별·은하수</button>
+        <button class="sample-chip" onclick="loadSampleScene('night_street', this)">🌃 밤거리 야경 인물</button>
         <button class="sample-chip" onclick="loadSampleScene('full_moon', this)">🌕 달 분화구(1.7×)</button>
         <button class="sample-chip" onclick="loadSampleScene('deep_sky', this)">🌀 오리온 성운(1.7×)</button>
       </div>
@@ -473,36 +384,27 @@
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
         <span style="font-size:12px;font-weight:800;color:var(--text-sub);">🔍 감지된 현장 빛 (EV)</span>
-        <span id="detectedSceneBadge" style="font-size:11px;font-weight:800;color:var(--green);background:rgba(74,222,128,0.12);padding:3px 8px;border-radius:8px;">실내 카페 (EV 6.5)</span>
+        <span id="detectedSceneBadge" style="font-size:11px;font-weight:800;color:var(--green);background:rgba(74,222,128,0.12);padding:3px 8px;border-radius:8px;">별·은하수 (EV -3.0)</span>
       </div>
       <div class="metrics-grid">
-        <div class="metric-box">
-          <div class="metric-label">감지 셔터</div>
-          <div class="metric-val" id="exifShutter">1/60<span class="metric-unit"> s</span></div>
-        </div>
-        <div class="metric-box">
-          <div class="metric-label">감지 ISO</div>
-          <div class="metric-val" id="exifIso">400</div>
-        </div>
-        <div class="metric-box">
-          <div class="metric-label">현장 밝기</div>
-          <div class="metric-val highlight" id="exifEv">6.5<span class="metric-unit"> EV</span></div>
-        </div>
+        <div class="metric-box"><div class="metric-label">감지 셔터</div><div class="metric-val" id="exifShutter">15<span class="metric-unit"> s</span></div></div>
+        <div class="metric-box"><div class="metric-label">감지 ISO</div><div class="metric-val" id="exifIso">3200</div></div>
+        <div class="metric-box"><div class="metric-label">현장 밝기</div><div class="metric-val highlight" id="exifEv">-3.0<span class="metric-unit"> EV</span></div></div>
       </div>
 
       <div class="ctrl-row">
         <div class="ctrl-label-row">
           <span>현장 밝기 미세 보정 (암흑 별밤 -4 ~ 한낮 15)</span>
-          <span id="evSliderVal" style="color:var(--accent);font-weight:800;">EV 6.5</span>
+          <span id="evSliderVal" style="color:var(--accent);font-weight:800;">EV -3.0</span>
         </div>
-        <input type="range" id="evRange" min="-4" max="15" step="0.5" value="6.5" oninput="onManualEvChange(this.value)">
+        <input type="range" id="evRange" min="-4" max="15" step="0.5" value="-3.0" oninput="onManualEvChange(this.value)">
       </div>
 
       <div style="font-size:12px;font-weight:800;color:var(--text-sub);margin-top:10px;">🎨 촬영 목적 선택</div>
       <div class="intent-grid">
-        <button class="intent-btn active" data-intent="bokeh" onclick="setIntent('bokeh', this)">
+        <button class="intent-btn" data-intent="bokeh" onclick="setIntent('bokeh', this)">
           <div style="font-size:12.5px;font-weight:800;">✨ 배경 흐림 (인물)</div>
-          <div style="font-size:10px;color:var(--text-sub);margin-top:2px;">조리개 개방 아웃포커싱</div>
+          <div style="font-size:10px;color:var(--text-sub);margin-top:2px;">Eye AF + 조리개 개방</div>
         </button>
         <button class="intent-btn" data-intent="sharp" onclick="setIntent('sharp', this)">
           <div style="font-size:12.5px;font-weight:800;">🏞️ 전체 선명 (풍경/달)</div>
@@ -510,24 +412,24 @@
         </button>
         <button class="intent-btn" data-intent="action" onclick="setIntent('action', this)">
           <div style="font-size:12.5px;font-weight:800;">⚡ 흔들림 방지 (차량/아이)</div>
-          <div style="font-size:10px;color:var(--text-sub);margin-top:2px;">빠른 셔터·초망원 안전</div>
+          <div style="font-size:10px;color:var(--text-sub);margin-top:2px;">트래킹 AF-C + 고속셔터</div>
         </button>
-        <button class="intent-btn" data-intent="night" onclick="setIntent('night', this)">
-          <div style="font-size:12.5px;font-weight:800;">🌌 별·성운 (삼각대)</div>
-          <div style="font-size:10px;color:var(--text-sub);margin-top:2px;">NPF 점상 한계 자동 반영</div>
+        <button class="intent-btn active" data-intent="night" onclick="setIntent('night', this)">
+          <div style="font-size:12.5px;font-weight:800;">🌌 별·은하수·성운</div>
+          <div style="font-size:10px;color:var(--text-sub);margin-top:2px;">NPF 점상 + 듀얼게인 ISO</div>
         </button>
       </div>
 
       <div class="dial-card">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-          <span style="font-size:13px;font-weight:900;color:#fff;" id="recKitTitle">Sony a5000 + 35mm F1.8</span>
-          <span style="font-size:10.5px;font-weight:800;background:var(--accent);color:#111;padding:2px 8px;border-radius:6px;white-space:nowrap;" id="recTripodBadge">손각대 가능</span>
+          <span style="font-size:13px;font-weight:900;color:#fff;" id="recKitTitle">Sony α6400 + 16mm F2.8</span>
+          <span style="font-size:10.5px;font-weight:800;background:var(--accent);color:#111;padding:2px 8px;border-radius:6px;white-space:nowrap;" id="recTripodBadge">삼각대 필수</span>
         </div>
         <div class="dial-grid">
-          <div class="dial-item"><div class="dial-item-lbl">모드</div><div class="dial-item-val" id="recMode">A</div></div>
-          <div class="dial-item"><div class="dial-item-lbl">조리개</div><div class="dial-item-val" id="recAperture">F1.8</div></div>
-          <div class="dial-item"><div class="dial-item-lbl">셔터</div><div class="dial-item-val" id="recShutter">1/125s</div></div>
-          <div class="dial-item"><div class="dial-item-lbl">ISO</div><div class="dial-item-val" id="recIso">400</div></div>
+          <div class="dial-item"><div class="dial-item-lbl">모드</div><div class="dial-item-val" id="recMode">M</div></div>
+          <div class="dial-item"><div class="dial-item-lbl">조리개</div><div class="dial-item-val" id="recAperture">F2.8</div></div>
+          <div class="dial-item"><div class="dial-item-lbl">셔터</div><div class="dial-item-val" id="recShutter">14.5s</div></div>
+          <div class="dial-item"><div class="dial-item-lbl">ISO</div><div class="dial-item-val" id="recIso">3200</div></div>
         </div>
         <div id="meterShakeWarn" class="warn-box" style="display:none;"></div>
         <ul class="step-guide-list" id="recStepsList"></ul>
@@ -539,15 +441,15 @@
   <div id="tab-dof" class="tab-pane">
     <div class="sub-tabs">
       <button class="sub-tab-btn active" onclick="switchSubTab('dof', 'dof-calc', this)">🎯 심도 · 과초점</button>
-      <button class="sub-tab-btn" onclick="switchSubTab('dof', 'dof-fov', this)">🔭 초망원 뷰파인더 시뮬</button>
+      <button class="sub-tab-btn" onclick="switchSubTab('dof', 'dof-fov', this)">🔭 화각·뷰파인더 시뮬</button>
     </div>
 
     <!-- Sub 2A: 심도/과초점 -->
     <div id="dof-calc" class="sub-pane active">
       <div class="hero-banner">
         <div class="callout-bar">
-          <div class="callout-title" id="dofHeadline">선명한 범위는 19 cm: 눈에 초점을 맞추세요</div>
-          <div class="callout-sub" id="dofSubline">배경이 부드럽게 녹아내리는 인물 아웃포커싱 구간입니다</div>
+          <div class="callout-title" id="dofHeadline">16mm F2.8: 4.8m에 맞추면 2.4m부터 무한대까지 선명!</div>
+          <div class="callout-sub" id="dofSubline">전경 바위와 은하수를 한 컷에 모두 쨍하게 담는 광각 팬포커스입니다</div>
         </div>
 
         <svg id="dofSvg" viewBox="0 0 360 140" style="width:100%;height:auto;background:rgba(0,0,0,0.28);border-radius:14px;border:1px solid var(--border);">
@@ -583,14 +485,14 @@
         </svg>
 
         <div class="metrics-grid">
-          <div class="metric-box"><div class="metric-label">전방 시작</div><div class="metric-val" id="dofNear">1.91<span class="metric-unit"> m</span></div></div>
-          <div class="metric-box"><div class="metric-label">초점 거리</div><div class="metric-val highlight" id="dofFocus">2.00<span class="metric-unit"> m</span></div></div>
-          <div class="metric-box"><div class="metric-label">후방 끝</div><div class="metric-val" id="dofFar">2.10<span class="metric-unit"> m</span></div></div>
+          <div class="metric-box"><div class="metric-label">전방 시작</div><div class="metric-val" id="dofNear">2.41<span class="metric-unit"> m</span></div></div>
+          <div class="metric-box"><div class="metric-label">초점 거리</div><div class="metric-val highlight" id="dofFocus">4.85<span class="metric-unit"> m</span></div></div>
+          <div class="metric-box"><div class="metric-label">후방 끝</div><div class="metric-val" id="dofFar">∞</div></div>
         </div>
         <div class="metrics-grid" style="margin-top:7px;">
-          <div class="metric-box"><div class="metric-label">총 선명 범위</div><div class="metric-val highlight" id="dofTotal">19<span class="metric-unit"> cm</span></div></div>
-          <div class="metric-box"><div class="metric-label">과초점 거리(H)</div><div class="metric-val" id="dofHyper">35.8<span class="metric-unit"> m</span></div></div>
-          <div class="metric-box"><div class="metric-label">환산 화각</div><div class="metric-val" id="dofEqFocal">54<span class="metric-unit"> mm</span></div></div>
+          <div class="metric-box"><div class="metric-label">총 선명 범위</div><div class="metric-val highlight" id="dofTotal">∞</div></div>
+          <div class="metric-box"><div class="metric-label">과초점 거리(H)</div><div class="metric-val" id="dofHyper">4.81<span class="metric-unit"> m</span></div></div>
+          <div class="metric-box"><div class="metric-label">환산 화각</div><div class="metric-val" id="dofEqFocal">24<span class="metric-unit"> mm</span></div></div>
         </div>
       </div>
 
@@ -598,25 +500,24 @@
         <div class="ctrl-row" style="margin-top:0;">
           <div class="ctrl-label-row">
             <span>초점 거리 (피사체까지 거리)</span>
-            <span id="focusRangeLabel" style="color:var(--accent);">2.00 m</span>
+            <span id="focusRangeLabel" style="color:var(--accent);">4.85 m</span>
           </div>
           <div class="stepper-group">
             <button class="step-btn" onclick="stepFocus(-1)">−</button>
-            <div class="step-display"><span id="focusNumDisp">2.00</span><span class="step-unit">m</span></div>
+            <div class="step-display"><span id="focusNumDisp">4.85</span><span class="step-unit">m</span></div>
             <button class="step-btn" onclick="stepFocus(1)">+</button>
           </div>
-          <!-- Logarithmic slider 0..100 mapped cleanly from minFocus to 400m -->
-          <input type="range" id="focusSlider" min="0" max="100" step="0.5" value="28" oninput="onFocusSliderInput(this.value)">
+          <input type="range" id="focusSlider" min="0" max="100" step="0.5" value="50" oninput="onFocusSliderInput(this.value)">
         </div>
 
         <div class="ctrl-row">
           <div class="ctrl-label-row">
-            <span>조리개 값 (F값 · 55-210은 줌별 최대개방 자동 적용)</span>
-            <span id="apLabel" style="color:var(--accent);">f/1.8</span>
+            <span>조리개 값 (F값)</span>
+            <span id="apLabel" style="color:var(--accent);">f/2.8</span>
           </div>
           <div class="stepper-group">
             <button class="step-btn" onclick="stepAperture(-1)">−</button>
-            <div class="step-display"><span class="step-unit">f/</span><span id="apNumDisp">1.8</span></div>
+            <div class="step-display"><span class="step-unit">f/</span><span id="apNumDisp">2.8</span></div>
             <button class="step-btn" onclick="stepAperture(1)">+</button>
           </div>
         </div>
@@ -636,71 +537,112 @@
       </div>
     </div>
 
-    <!-- Sub 2B: 초망원 뷰파인더 시뮬레이터 (NEW!) -->
+    <!-- Sub 2B: 화각 & 천체 뷰파인더 시뮬레이터 -->
     <div id="dof-fov" class="sub-pane">
       <div class="hero-banner">
         <div class="callout-bar">
-          <div class="callout-title" id="fovHeadline">보름달이 A5000 화면 세로의 21% 크기로 담깁니다</div>
-          <div class="callout-sub">현재 선택된 렌즈와 1.7× 텔레컨버터의 실제 화각(°)으로 천체 크기를 미리 확인하세요</div>
+          <div class="callout-title" id="fovHeadline">16mm 광각(환산 24mm)은 은하수 아치와 전경 산세를 통째로 담습니다</div>
+          <div class="callout-sub">16mm 광각 · 35mm 표준 · 210mm + 1.7× 초망원의 실제 화각(°) 차이를 비교해 보세요</div>
         </div>
 
         <div class="sample-scroll" style="margin-top:0;margin-bottom:10px;">
-          <button class="sample-chip active" data-target="moon" onclick="selectFovTarget('moon', this)">🌕 보름달 (0.52°)</button>
-          <button class="sample-chip" data-target="m42" onclick="selectFovTarget('m42', this)">🌌 오리온 대성운 M42 (1.1°)</button>
-          <button class="sample-chip" data-target="m31" onclick="selectFovTarget('m31', this)">🌀 안드로메다 M31 (3.0°)</button>
+          <button class="sample-chip active" data-target="mw" onclick="selectFovTarget('mw', this)">🌌 은하수 아치·중심부</button>
+          <button class="sample-chip" data-target="moon" onclick="selectFovTarget('moon', this)">🌕 보름달 (0.52°)</button>
+          <button class="sample-chip" data-target="m42" onclick="selectFovTarget('m42', this)">🌀 오리온 대성운 M42 (1.1°)</button>
+          <button class="sample-chip" data-target="m31" onclick="selectFovTarget('m31', this)">💫 안드로메다 M31 (3.0°)</button>
           <button class="sample-chip" data-target="m45" onclick="selectFovTarget('m45', this)">✨ 플레이아데스 M45 (1.8°)</button>
-          <button class="sample-chip" data-target="mw" onclick="selectFovTarget('mw', this)">🌃 은하수 중심부 (25°)</button>
         </div>
 
         <canvas id="fovCanvas" width="440" height="293" style="width:100%;height:auto;border-radius:12px;border:1.5px solid var(--accent);background:#070a0d;display:block;"></canvas>
 
         <div class="metrics-grid">
-          <div class="metric-box"><div class="metric-label">실제 / 환산 초점</div><div class="metric-val highlight" id="fovFocalVal">35 / 54<span class="metric-unit"> mm</span></div></div>
-          <div class="metric-box"><div class="metric-label">시야각 (가로×세로)</div><div class="metric-val" id="fovDegVal" style="font-size:13.5px;">36.7°×24.8°</div></div>
-          <div class="metric-box"><div class="metric-label">센서 위 달 크기</div><div class="metric-val" id="fovMoonPxVal">78<span class="metric-unit"> px</span></div></div>
+          <div class="metric-box"><div class="metric-label">실제 / 환산 초점</div><div class="metric-val highlight" id="fovFocalVal">16 / 24<span class="metric-unit"> mm</span></div></div>
+          <div class="metric-box"><div class="metric-label">시야각 (가로×세로)</div><div class="metric-val" id="fovDegVal" style="font-size:13.5px;">72.8°×52.2°</div></div>
+          <div class="metric-box"><div class="metric-label">센서 위 달 크기</div><div class="metric-val" id="fovMoonPxVal">43<span class="metric-unit"> px</span></div></div>
         </div>
 
         <div id="fovShakeWarn" class="warn-box" style="display:none;"></div>
       </div>
 
       <div class="card">
-        <div style="font-size:12.5px;font-weight:800;color:#fff;margin-bottom:8px;">⚡ 빠른 화각 비교 원터치 전환</div>
-        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">
-          <button class="btn-secondary" onclick="quickFovPreset('a5000_35', 35, false)">35mm 단렌즈</button>
-          <button class="btn-secondary" onclick="quickFovPreset('a5000_55210', 210, false)">210mm 망원</button>
-          <button class="btn-primary" style="padding:10px 6px;font-size:12px;" onclick="quickFovPreset('a5000_55210', 210, true)">210+1.7× (357mm)</button>
+        <div style="font-size:12.5px;font-weight:800;color:#fff;margin-bottom:8px;">⚡ 내 렌즈 4종 화각 즉시 비교</div>
+        <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;">
+          <button class="btn-secondary" onclick="quickFovPreset('a6400_16', 16, false)">🌌 16mm 광각 (환산 24mm)</button>
+          <button class="btn-secondary" onclick="quickFovPreset('a6400_35', 35, false)">📷 35mm 단렌즈 (환산 53mm)</button>
+          <button class="btn-secondary" onclick="quickFovPreset('a6400_55210', 210, false)">🔭 210mm 망원 (환산 319mm)</button>
+          <button class="btn-primary" style="padding:10px 6px;font-size:12px;" onclick="quickFovPreset('a6400_55210', 210, true)">🚀 210+1.7× (환산 543mm)</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- ==================== TAB 3: 유선 릴리즈 · 벌브 · ND · 스태킹 ==================== -->
+  <!-- ==================== TAB 3: α6400 인터벌 · 릴리즈 · ND · 스태킹 ==================== -->
   <div id="tab-release" class="tab-pane">
     <div class="sub-tabs">
-      <button class="sub-tab-btn active" onclick="switchSubTab('release', 'rel-bulb', this)">🔌 벌브·연사 타이머</button>
+      <button class="sub-tab-btn active" onclick="switchSubTab('release', 'rel-bulb', this)">⏱️ 인터벌·벌브</button>
       <button class="sub-tab-btn" onclick="switchSubTab('release', 'rel-nd', this)">🕶️ ND 환산</button>
       <button class="sub-tab-btn" onclick="switchSubTab('release', 'rel-stack', this)">📚 포커스 스태킹</button>
     </div>
 
-    <!-- Sub 3A: 유선 릴리즈(홀드) 벌브 & 무적도의 연사 스태킹 타이머 -->
+    <!-- Sub 3A: α6400 내장 인터벌 + 유선 릴리즈 BULB 타이머 -->
     <div id="rel-bulb" class="sub-pane active">
       <div class="hero-banner">
         <div class="callout-bar">
-          <div class="callout-title" id="bulbModeTitle">유선 릴리즈(HOLD) 장노출 벌브 & 연사 타이머</div>
-          <div class="callout-sub">아이폰 사파리에서도 정확히 작동하는 알림음(3·2·1·완료) 타이머입니다</div>
+          <div class="callout-title" id="bulbModeTitle">α6400 내장 인터벌 촬영 & 유선 릴리즈 BULB 타이머</div>
+          <div class="callout-sub">α6400은 바디 자체 인터벌 기능이 내장되어 있어 별·은하수·타임랩스 연사가 훨씬 편합니다!</div>
         </div>
 
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px;">
-          <button id="modeBulbBtn" class="btn-primary" style="padding:9px;font-size:12px;" onclick="setReleaseMode('bulb')">⏱️ BULB 단일 장노출</button>
-          <button id="modeHoldBtn" class="btn-secondary" style="padding:9px;font-size:12px;" onclick="setReleaseMode('hold')">🌌 홀드 연사(스태킹)</button>
+          <button id="modeIntervalBtn" class="btn-primary" style="padding:9px;font-size:12px;" onclick="setReleaseMode('interval')">🔄 α6400 내장 인터벌</button>
+          <button id="modeBulbBtn" class="btn-secondary" style="padding:9px;font-size:12px;" onclick="setReleaseMode('bulb')">🔌 유선릴리즈 BULB(30s+)</button>
         </div>
 
-        <div class="timer-big" id="timerDisplay">00:30</div>
-        <div style="text-align:center;font-size:12px;color:var(--text-sub);margin-bottom:8px;" id="timerSubStatus">릴리즈를 누르고 위로 밀어 HOLD 고정과 동시에 시작하세요</div>
+        <div class="timer-big" id="timerDisplay">07:12</div>
+        <div style="text-align:center;font-size:12px;color:var(--text-sub);margin-bottom:8px;" id="timerSubStatus">α6400 [인터벌 촬영 기능] 설정값대로 맞추고 셔터를 누르세요</div>
         <div class="timer-bar-wrap"><div class="timer-bar-fill" id="timerBarFill"></div></div>
 
-        <!-- BULB Presets -->
-        <div id="bulbControlsBox">
+        <!-- α6400 Built-in Interval Calculator -->
+        <div id="intervalControlsBox">
+          <div class="ctrl-row" style="margin-top:0;">
+            <div class="ctrl-label-row">
+              <span>1장당 셔터속도 (현재 렌즈 NPF: <b id="holdNpfHint" style="color:var(--accent);">14.5초</b>)</span>
+              <button class="btn-secondary" style="padding:3px 8px;font-size:10px;" onclick="syncIntervalToNpf()">NPF 자동맞춤</button>
+            </div>
+            <div class="stepper-group">
+              <button class="step-btn" onclick="stepIntervalShutter(-0.5)">−</button>
+              <div class="step-display"><span id="intShutterDisp">14.0</span><span class="step-unit">초 / 컷</span></div>
+              <button class="step-btn" onclick="stepIntervalShutter(0.5)">+</button>
+            </div>
+          </div>
+
+          <div class="ctrl-row">
+            <div class="ctrl-label-row">
+              <span>목표 촬영 매수 (스태킹 / 별궤적 / 타임랩스)</span>
+              <span id="intTotalExpLbl" style="color:var(--green);font-weight:800;">30장 (누적 7분 0초)</span>
+            </div>
+            <div class="sample-scroll" style="margin-top:2px;">
+              <button class="sample-chip active" onclick="setIntervalShots(30, this)">30장 (은하수)</button>
+              <button class="sample-chip" onclick="setIntervalShots(60, this)">60장 (심도깊은 밤하늘)</button>
+              <button class="sample-chip" onclick="setIntervalShots(120, this)">120장 (별궤적 30분)</button>
+              <button class="sample-chip" onclick="setIntervalShots(240, this)">240장 (24p 10초 타임랩스)</button>
+              <button class="sample-chip" onclick="setIntervalShots(300, this)">300장 (1초 딥스카이)</button>
+            </div>
+          </div>
+
+          <div class="metrics-grid">
+            <div class="metric-box"><div class="metric-label">α6400 촬영 간격</div><div class="metric-val highlight" id="intGapVal">16<span class="metric-unit"> 초</span></div></div>
+            <div class="metric-box"><div class="metric-label">총 소요 시간</div><div class="metric-val" id="intDurationVal">8분 0초</div></div>
+            <div class="metric-box"><div class="metric-label">예상 RAW 용량</div><div class="metric-val" id="intStorageVal">0.7<span class="metric-unit"> GB</span></div></div>
+          </div>
+          <div class="info-box">
+            <b>⚙️ α6400 메뉴 경로:</b> <code>MENU → 카메라1(빨강) → 4페이지 [인터벌 촬영 기능] → 켬</code><br>
+            • <b>촬영 시작 시간:</b> <code>2초</code> (손떨림 방지) &nbsp;• <b>촬영 간격:</b> <b id="intMenuGapTxt" style="color:var(--accent);">16초</b> &nbsp;• <b>촬영 매수:</b> <b id="intMenuShotsTxt" style="color:var(--accent);">30매</b><br>
+            • <b>무음 촬영:</b> <code>켬</code> (기계식 셔터 마모 방지 · 단, 별 촬영 시 별색 왜곡 피하려면 <code>끔</code> 권장)
+          </div>
+        </div>
+
+        <!-- BULB Single Long Exposure Controls -->
+        <div id="bulbControlsBox" style="display:none;">
           <div class="sample-scroll" style="margin-top:0;margin-bottom:10px;">
             <button class="sample-chip" onclick="setBulbSeconds(15, this)">15초</button>
             <button class="sample-chip active" onclick="setBulbSeconds(30, this)">30초</button>
@@ -712,46 +654,11 @@
           </div>
           <div class="stepper-group" style="margin-bottom:10px;">
             <button class="step-btn" onclick="stepBulbSec(-5)">−5</button>
-            <div class="step-display"><span id="bulbTargetDisp">30</span><span class="step-unit">초 노출</span></div>
+            <div class="step-display"><span id="bulbTargetDisp">30</span><span class="step-unit">초 BULB 노출</span></div>
             <button class="step-btn" onclick="stepBulbSec(5)">+5</button>
           </div>
-        </div>
-
-        <!-- HOLD Continuous Stacking Controls -->
-        <div id="holdControlsBox" style="display:none;">
-          <div class="ctrl-row" style="margin-top:0;">
-            <div class="ctrl-label-row">
-              <span>1장당 셔터속도 (현재 렌즈 NPF: <b id="holdNpfHint" style="color:var(--accent);">6.8초</b>)</span>
-              <button class="btn-secondary" style="padding:3px 8px;font-size:10px;" onclick="syncHoldToNpf()">NPF 자동맞춤</button>
-            </div>
-            <div class="stepper-group">
-              <button class="step-btn" onclick="stepHoldShutter(-0.5)">−</button>
-              <div class="step-display"><span id="holdShutterDisp">1.0</span><span class="step-unit">초 / 컷</span></div>
-              <button class="step-btn" onclick="stepHoldShutter(0.5)">+</button>
-            </div>
-          </div>
-
-          <div class="ctrl-row">
-            <div class="ctrl-label-row">
-              <span>목표 총 누적 노출 (딥스카이/별궤적)</span>
-              <span id="holdTotalExpLbl" style="color:var(--green);font-weight:800;">5분 (300초)</span>
-            </div>
-            <div class="sample-scroll" style="margin-top:2px;">
-              <button class="sample-chip" onclick="setHoldGoalMin(2, this)">2분</button>
-              <button class="sample-chip active" onclick="setHoldGoalMin(5, this)">5분</button>
-              <button class="sample-chip" onclick="setHoldGoalMin(10, this)">10분</button>
-              <button class="sample-chip" onclick="setHoldGoalMin(20, this)">20분</button>
-              <button class="sample-chip" onclick="setHoldGoalMin(30, this)">30분</button>
-            </div>
-          </div>
-
-          <div class="metrics-grid">
-            <div class="metric-box"><div class="metric-label">필요 촬영 컷수</div><div class="metric-val highlight" id="holdShotsVal">300<span class="metric-unit"> 장</span></div></div>
-            <div class="metric-box"><div class="metric-label">릴리즈 홀드 시간</div><div class="metric-val" id="holdDurationVal">7분 0초</div></div>
-            <div class="metric-box"><div class="metric-label">예상 RAW 용량</div><div class="metric-val" id="holdStorageVal">6.0<span class="metric-unit"> GB</span></div></div>
-          </div>
-          <div style="font-size:11px;color:var(--text-sub);margin-top:8px;line-height:1.45;">
-            💡 <b>a5000 팁:</b> 드라이브 모드를 <b>[연사]</b>로 두고 유선 릴리즈를 잠그면(HOLD), 인터벌 타이머 없이도 설정한 셔터속도로 계속 연속 촬영됩니다! (컷당 저장 간격 0.4초 반영)
+          <div class="info-box">
+            💡 <b>30초 초과 BULB 촬영법:</b> α6400 <b>M 모드</b>에서 셔터속도를 30" 다음 칸인 <b>BULB</b>로 돌린 뒤, 유선 릴리즈를 누르고 위로 밀어 <b>HOLD 잠금</b>과 동시에 타이머를 누르세요!
           </div>
         </div>
 
@@ -809,7 +716,7 @@
           </div>
         </div>
 
-        <button class="btn-primary" style="margin-top:12px;" onclick="sendNdToBulbTimer()">⏱️ 이 시간으로 벌브 타이머 바로 세팅</button>
+        <button class="btn-primary" style="margin-top:12px;" onclick="sendNdToBulbTimer()">⏱️ 이 시간으로 BULB 타이머 바로 세팅</button>
       </div>
     </div>
 
@@ -818,7 +725,7 @@
       <div class="card">
         <div class="callout-bar">
           <div class="callout-title" id="focusStackTitle">포커스 스태킹 자동 분할 (현재 렌즈 기준)</div>
-          <div class="callout-sub">시작 거리부터 무한대(∞)까지 겹침 여유(20%)를 두고 몇 컷을 찍어야 하는지 자동 계산합니다</div>
+          <div class="callout-sub">시작 거리부터 무한대(∞)까지 겹침 여유를 두고 몇 컷을 찍어야 하는지 자동 계산합니다</div>
         </div>
 
         <div class="ctrl-row" style="margin-top:0;">
@@ -826,7 +733,7 @@
             <span>가장 가까운 피사체 시작 거리</span>
             <span id="stackStartLbl" style="color:var(--accent);">0.50 m</span>
           </div>
-          <input type="range" id="stackStartSlider" min="0.3" max="5.0" step="0.1" value="0.5" oninput="renderDynamicFocusStack()">
+          <input type="range" id="stackStartSlider" min="0.25" max="5.0" step="0.05" value="0.5" oninput="renderDynamicFocusStack()">
         </div>
 
         <div id="stackListWrap" style="margin-top:12px;"></div>
@@ -842,12 +749,11 @@
       <button class="sub-tab-btn" onclick="switchSubTab('moon', 'moon-npf', this)">✨ NPF 별 점상 계산</button>
     </div>
 
-    <!-- Sub 4A: 실시간 달/은하수 천문 플래너 -->
     <div id="moon-plan" class="sub-pane active">
       <div class="hero-banner">
         <div class="callout-bar">
           <div class="callout-title" id="moonHeadline">실시간 달 위상 · 달 피하기 암흑 시간 계산</div>
-          <div class="callout-sub" id="moonLocSub">관측 기준: 대구광역시 (35.87°N, 128.60°E) · 지도 탭에서 위치 변경 가능</div>
+          <div class="callout-sub" id="moonLocSub">관측 기준: 대구광역시 (35.87°N, 128.60°E) · 광해지도 탭에서 위치 변경 가능</div>
         </div>
 
         <div style="display:flex;gap:8px;margin-bottom:12px;align-items:center;">
@@ -855,13 +761,12 @@
           <button class="btn-secondary" style="padding:8px 12px;" onclick="setPlannerToday()">오늘</button>
         </div>
 
-        <!-- Visual Moon Phase + Live NOW Status -->
         <div style="display:flex;align-items:center;gap:14px;background:rgba(0,0,0,0.32);border:1px solid var(--border);border-radius:14px;padding:12px;">
           <svg id="moonPhaseSvg" viewBox="0 0 80 80" width="72" height="72" style="flex-shrink:0;"></svg>
           <div style="flex:1;">
-            <div style="font-size:16px;font-weight:900;color:#fff;" id="moonPhaseNameBig">차오르는 보름달 (94%)</div>
-            <div style="font-size:12px;color:var(--accent);font-weight:700;margin-top:2px;" id="moonAgeText">월령 12.5일 · 월출 15:20 / 월몰 04:45</div>
-            <div style="font-size:11.5px;color:var(--text-sub);margin-top:4px;" id="moonNowPosText">현재 시각 기준: 남동쪽 (135°) · 고도 42.1°</div>
+            <div style="font-size:16px;font-weight:900;color:#fff;" id="moonPhaseNameBig">계산 중...</div>
+            <div style="font-size:12px;color:var(--accent);font-weight:700;margin-top:2px;" id="moonAgeText"></div>
+            <div style="font-size:11.5px;color:var(--text-sub);margin-top:4px;" id="moonNowPosText"></div>
           </div>
         </div>
 
@@ -871,7 +776,6 @@
           <div class="metric-box"><div class="metric-label">은하수 최고고도</div><div class="metric-val" id="mwPeakNightVal">25.0°</div></div>
         </div>
 
-        <!-- Tonight Chart: Moon Alt vs Milky Way Alt (18:00 ~ 06:00 KST) -->
         <div style="margin-top:12px;">
           <div style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--text-sub);margin-bottom:4px;">
             <span>오늘 밤 고도 변화 (18:00 ~ 06:00)</span>
@@ -881,7 +785,6 @@
         </div>
       </div>
 
-      <!-- Moonless Dark Window Box -->
       <div class="card">
         <div class="callout-bar">
           <div class="callout-title" id="goldenActionTitle">🌌 달 없는 완전 암흑 골든타임</div>
@@ -905,17 +808,16 @@
       </div>
     </div>
 
-    <!-- Sub 4B: NPF 별 점상 노출 계산기 -->
     <div id="moon-npf" class="sub-pane">
       <div class="hero-banner">
         <div class="callout-bar">
-          <div class="callout-title" id="astroHeadline">별이 흐르기 전까지 6.8s: 500 법칙의 9.3s는 흐릅니다</div>
-          <div class="callout-sub" id="astroSubline">픽셀 피치와 조리개, 1.7× 컨버터까지 반영한 정밀 NPF 공식입니다</div>
+          <div class="callout-title" id="astroHeadline">16mm F2.8 기준 14.5s까지 별이 점으로 찍힙니다</div>
+          <div class="callout-sub" id="astroSubline">α6400 24.2MP 센서 픽셀 피치(3.91µm)와 1.7× 컨버터까지 반영한 정밀 NPF 공식</div>
         </div>
 
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
           <div style="background:rgba(0,0,0,0.45);border:1.5px solid var(--accent);border-radius:12px;padding:10px;text-align:center;">
-            <span style="background:var(--accent);color:#111;font-size:11px;font-weight:900;padding:2px 8px;border-radius:10px;" id="npfBadge">6.8 s 선명 (NPF)</span>
+            <span style="background:var(--accent);color:#111;font-size:11px;font-weight:900;padding:2px 8px;border-radius:10px;" id="npfBadge">14.5 s 선명 (NPF)</span>
             <svg viewBox="0 0 120 50" style="width:100%;height:44px;margin-top:6px;">
               <circle cx="25" cy="18" r="1.8" fill="#fff"/><circle cx="60" cy="12" r="2.2" fill="#fff"/>
               <circle cx="95" cy="24" r="1.6" fill="#fff"/><circle cx="42" cy="36" r="2.0" fill="#fff"/>
@@ -924,7 +826,7 @@
             <div style="font-size:10px;color:var(--text-sub);">확대해도 둥근 점상 유지</div>
           </div>
           <div style="background:rgba(0,0,0,0.45);border:1px solid var(--border);border-radius:12px;padding:10px;text-align:center;">
-            <span style="background:#334155;color:#cbd5e1;font-size:11px;font-weight:800;padding:2px 8px;border-radius:10px;" id="rule500Badge">9.3 s 궤적 (500법칙)</span>
+            <span style="background:#334155;color:#cbd5e1;font-size:11px;font-weight:800;padding:2px 8px;border-radius:10px;" id="rule500Badge">20.5 s 궤적 (500법칙)</span>
             <svg viewBox="0 0 120 50" style="width:100%;height:44px;margin-top:6px;">
               <line x1="20" y1="21" x2="31" y2="15" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>
               <line x1="54" y1="15" x2="66" y2="9" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>
@@ -932,24 +834,24 @@
               <line x1="36" y1="39" x2="48" y2="33" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>
               <line x1="74" y1="41" x2="86" y2="35" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>
             </svg>
-            <div style="font-size:10px;color:var(--text-sub);">확대 시 별이 길게 늘어남</div>
+            <div style="font-size:10px;color:var(--text-sub);">24.2MP에서 별이 길게 흐름</div>
           </div>
         </div>
 
         <div class="metrics-grid">
-          <div class="metric-box"><div class="metric-label">NPF (엄격 점상)</div><div class="metric-val highlight" id="npfVal">6.8<span class="metric-unit"> s</span></div></div>
-          <div class="metric-box"><div class="metric-label">500 법칙 (구형)</div><div class="metric-val" id="r500Val" style="color:var(--text-sub);">9.3<span class="metric-unit"> s</span></div></div>
-          <div class="metric-box"><div class="metric-label">센서 픽셀 피치</div><div class="metric-val" id="pitchVal">3.92<span class="metric-unit"> µm</span></div></div>
+          <div class="metric-box"><div class="metric-label">NPF (엄격 점상)</div><div class="metric-val highlight" id="npfVal">14.5<span class="metric-unit"> s</span></div></div>
+          <div class="metric-box"><div class="metric-label">500 법칙 (구형)</div><div class="metric-val" id="r500Val" style="color:var(--text-sub);">20.5<span class="metric-unit"> s</span></div></div>
+          <div class="metric-box"><div class="metric-label">센서 픽셀 피치</div><div class="metric-val" id="pitchVal">3.91<span class="metric-unit"> µm</span></div></div>
         </div>
 
         <div class="ctrl-row">
           <div class="ctrl-label-row">
-            <span>센서 해상도 시뮬레이션</span>
-            <span id="mpWidthLabel">가로 5456 px</span>
+            <span>센서 해상도 시뮬레이션 (α6400 기본 24MP)</span>
+            <span id="mpWidthLabel">가로 6000 px</span>
           </div>
           <div class="stepper-group">
             <button class="step-btn" onclick="stepMegapixels(-2)">−</button>
-            <div class="step-display"><span id="mpDisp">20</span><span class="step-unit">MP</span></div>
+            <div class="step-display"><span id="mpDisp">24</span><span class="step-unit">MP</span></div>
             <button class="step-btn" onclick="stepMegapixels(2)">+</button>
           </div>
         </div>
@@ -970,7 +872,6 @@
         <button class="btn-secondary" style="padding:9px 10px;font-size:11.5px;" id="mapStyleBtn" onclick="toggleMapStyle()">🌙 다크맵 전환</button>
       </div>
 
-      <!-- Quick Korean Star Spot Chips -->
       <div class="sample-scroll" style="margin-top:0;margin-bottom:8px;">
         <button class="sample-chip active" data-spot="odosan" onclick="selectStarSpot('odosan', this)">합천 오도산</button>
         <button class="sample-chip" data-spot="gamaksan" onclick="selectStarSpot('gamaksan', this)">거창 감악산</button>
@@ -982,10 +883,8 @@
         <button class="sample-chip" data-spot="jirisan" onclick="selectStarSpot('jirisan', this)">지리산 정령치</button>
       </div>
 
-      <!-- Interactive Leaflet Map Container -->
       <div id="lpMap"></div>
 
-      <!-- Bortle Opacity & Legend -->
       <div class="ctrl-row" style="margin-top:8px;">
         <div class="ctrl-label-row">
           <span>광해(Bortle) 오버레이 투명도</span>
@@ -1007,7 +906,6 @@
         <span>1-2 천문대급</span><span>3-4 은하수 선명</span><span>5-6 교외</span><span>7-9 도심 광해</span>
       </div>
 
-      <!-- Selected Point Light Pollution Analysis -->
       <div class="metrics-grid">
         <div class="metric-box"><div class="metric-label">예상 광해 등급</div><div class="metric-val highlight" id="mapBortleVal">Class 3</div></div>
         <div class="metric-box"><div class="metric-label">예상 하늘밝기(SQM)</div><div class="metric-val" id="mapSqmVal">21.5</div></div>
@@ -1026,7 +924,6 @@
       </div>
     </div>
 
-    <!-- 주변 산/건물 시야 차폐각 계산기 -->
     <div class="card">
       <div class="callout-bar">
         <div class="callout-title">주변 산·건물 시야 차폐각 계산</div>
@@ -1072,14 +969,32 @@
     </div>
   </div>
 
-  <!-- ==================== TAB 6: 상황별 정답지 ==================== -->
+  <!-- ==================== TAB 6: α6400 바디 세팅 & 상황별 정답지 ==================== -->
   <div id="tab-presets" class="tab-pane">
-    <div class="card">
-      <div class="callout-bar">
-        <div class="callout-title">터치 한 번으로 바로 적용하는 내 장비 정답지</div>
-        <div class="callout-sub">Sony a5000(35mm / 55-210mm + 1.7× 컨버터) & 포켓 4 Pro 실전 레시피</div>
+    <div class="sub-tabs">
+      <button class="sub-tab-btn active" onclick="switchSubTab('presets', 'pre-recipes', this)">💡 상황별 원클릭 정답</button>
+      <button class="sub-tab-btn" onclick="switchSubTab('presets', 'pre-body', this)">⚙️ α6400 필수 커스텀 세팅</button>
+    </div>
+
+    <div id="pre-recipes" class="sub-pane active">
+      <div class="card">
+        <div class="callout-bar">
+          <div class="callout-title">터치 한 번으로 바로 적용하는 내 α6400 정답지</div>
+          <div class="callout-sub">SEL16F28 · SEL35F18 · SEL55210(1.7×) & 포켓 4 Pro 실전 레시피</div>
+        </div>
+        <div id="presetCardsContainer"></div>
       </div>
-      <div id="presetCardsContainer"></div>
+    </div>
+
+    <!-- α6400 Exclusive Body Setup Guide -->
+    <div id="pre-body" class="sub-pane">
+      <div class="hero-banner">
+        <div class="callout-bar">
+          <div class="callout-title">a5000에서 넘어온 α6400 필수 초기 세팅 가이드</div>
+          <div class="callout-sub">α6400의 리얼타임 트래킹·Eye AF·듀얼 게인 센서를 100% 뽑아내는 추천 설정입니다</div>
+        </div>
+        <div id="a6400GuideList"></div>
+      </div>
     </div>
   </div>
 </div>
@@ -1090,7 +1005,7 @@
     <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #111;padding-bottom:8px;">
       <div>
         <div style="font-size:16px;font-weight:900;">과초점 카드</div>
-        <div style="font-size:11px;color:#555;" id="hfCardSub">Sony a5000 · 35mm f/1.8</div>
+        <div style="font-size:11px;color:#555;" id="hfCardSub">Sony α6400 · 16mm f/2.8</div>
       </div>
       <button onclick="closeHfCardModal()" style="border:none;background:#eee;border-radius:8px;padding:6px 10px;font-weight:800;cursor:pointer;">닫기</button>
     </div>
@@ -1109,7 +1024,7 @@
       <li>저장한 파일의 이름을 <b>index.html</b>로 바꿉니다.</li>
       <li>깃허브 저장소(<b>lhc1239/ddalkkak</b>)에서 <b>[Add file] → [Upload files]</b>로 덮어쓰기 후 <b>[Commit changes]</b>를 누릅니다.</li>
       <li>1~2분 뒤 아이폰 <b>Safari</b>에서 <b>lhc1239.github.io/ddalkkak/</b>에 접속 → 하단 <b>공유 [↑] → [홈 화면에 추가]</b>!</li>
-      <li>이미 홈 화면에 추가해 두셨다면 앱을 위로 쓸어 완전히 종료했다가 다시 켜면 v4로 자동 갱신됩니다.</li>
+      <li>이미 홈 화면에 추가해 두셨다면 앱을 위로 쓸어 완전히 종료했다가 다시 켜면 v5로 자동 갱신됩니다.</li>
     </ol>
     <button class="btn-primary" style="margin-top:8px;" onclick="closeInstallModal()">확인</button>
   </div>
@@ -1125,7 +1040,7 @@
       <span class="nav-icon">🎯</span><span>심도·화각</span>
     </button>
     <button class="nav-tab" data-tab="release" onclick="switchTab('release', this)">
-      <span class="nav-icon">⏱️</span><span>릴리즈·ND</span>
+      <span class="nav-icon">⏱️</span><span>인터벌·ND</span>
     </button>
     <button class="nav-tab" data-tab="moon" onclick="switchTab('moon', this)">
       <span class="nav-icon">🌙</span><span>달·별</span>
@@ -1134,31 +1049,42 @@
       <span class="nav-icon">🗺️</span><span>광해지도</span>
     </button>
     <button class="nav-tab" data-tab="presets" onclick="switchTab('presets', this)">
-      <span class="nav-icon">💡</span><span>정답지</span>
+      <span class="nav-icon">💡</span><span>정답·세팅</span>
     </button>
   </div>
 </nav>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="" onerror="var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';document.head.appendChild(s);"></script>
 <script>
-// ==================== 1. 장비 데이터베이스 & 전역 상태 ====================
+// ==================== 1. Sony α6400 & 렌즈 데이터베이스 ====================
+// Sony a6400 sensor: 23.5 x 15.6 mm, 24.2MP (6000 x 4000), crop 1.52x, pixel pitch 3.917 um, CoC 0.019mm
 const KITS = {
-  a5000_35: {
-    id: 'a5000_35',
-    name: 'Sony a5000 + 35mm F1.8',
-    sensorName: 'APS-C · 20.1MP · 3.92µm',
-    sensorWidth: 23.2, sensorHeight: 15.4,
-    crop: 1.53, coc: 0.019, defaultMp: 20,
+  a6400_16: {
+    id: 'a6400_16',
+    name: 'Sony α6400 + 16mm F2.8 (SEL16F28)',
+    sensorName: 'α6400 · 24.2MP · 3.91µm',
+    sensorWidth: 23.5, sensorHeight: 15.6,
+    crop: 1.52, coc: 0.019, defaultMp: 24,
+    baseFocal: 16, minFocal: 16, maxFocal: 16, isZoom: false,
+    apertures: [2.8, 3.2, 3.5, 4.0, 4.5, 5.0, 5.6, 8.0, 11, 16, 22],
+    minFocus: 0.24, type: 'mirrorless'
+  },
+  a6400_35: {
+    id: 'a6400_35',
+    name: 'Sony α6400 + 35mm F1.8 (SEL35F18)',
+    sensorName: 'α6400 · 24.2MP · 3.91µm',
+    sensorWidth: 23.5, sensorHeight: 15.6,
+    crop: 1.52, coc: 0.019, defaultMp: 24,
     baseFocal: 35, minFocal: 35, maxFocal: 35, isZoom: false,
     apertures: [1.8, 2.0, 2.8, 4.0, 5.6, 8.0, 11, 16, 22],
-    minFocus: 0.3, type: 'mirrorless'
+    minFocus: 0.30, type: 'mirrorless'
   },
-  a5000_55210: {
-    id: 'a5000_55210',
-    name: 'Sony a5000 + 55-210mm',
-    sensorName: 'APS-C · 20.1MP · 3.92µm',
-    sensorWidth: 23.2, sensorHeight: 15.4,
-    crop: 1.53, coc: 0.019, defaultMp: 20,
+  a6400_55210: {
+    id: 'a6400_55210',
+    name: 'Sony α6400 + 55-210mm (SEL55210)',
+    sensorName: 'α6400 · 24.2MP · 3.91µm',
+    sensorWidth: 23.5, sensorHeight: 15.6,
+    crop: 1.52, coc: 0.019, defaultMp: 24,
     baseFocal: 210, minFocal: 55, maxFocal: 210, isZoom: true,
     apertures: [4.5, 5.0, 5.6, 6.3, 8.0, 11, 16, 22],
     minFocus: 1.0, type: 'mirrorless'
@@ -1172,35 +1098,26 @@ const KITS = {
     baseFocal: 7.35, minFocal: 7.35, maxFocal: 7.35, isZoom: false,
     apertures: [2.0, 2.8, 4.0, 5.6, 8.0],
     minFocus: 0.2, type: 'gimbal'
-  },
-  pocket_60: {
-    id: 'pocket_60',
-    name: '오즈모 포켓 4P (60mm 망원)',
-    sensorName: '1인치 센서 · 환산 60mm F2.8',
-    sensorWidth: 13.2, sensorHeight: 8.8,
-    crop: 2.72, coc: 0.011, defaultMp: 12,
-    baseFocal: 22.06, minFocal: 22.06, maxFocal: 22.06, isZoom: false,
-    apertures: [2.8, 4.0, 5.6, 8.0],
-    minFocus: 0.4, type: 'gimbal'
   }
 };
 
 const state = {
-  kitKey: 'a5000_35',
+  kitKey: 'a6400_16',
+  pocketTele: false,     // false = 20mm F2.0, true = 60mm F2.8
   tcEnabled: false,      // Sony VCL-HG1758 1.7x Teleconverter
-  baseFocal: 35,         // Lens physical focal length before 1.7x
-  focusDist: 2.0,
+  baseFocal: 16,
+  focusDist: 4.85,
   apIndex: 0,
-  mp: 20,
-  ev: 6.5,
-  sceneTitle: '실내 카페/아이',
-  intent: 'bokeh',
-  fovTarget: 'moon',
-  // Release & ND
-  releaseMode: 'bulb',   // 'bulb' | 'hold'
+  mp: 24,
+  ev: -3.0,
+  sceneTitle: '오도산/보현산 별·은하수',
+  intent: 'night',
+  fovTarget: 'mw',
+  // Release & Interval & ND
+  releaseMode: 'interval', // 'interval' | 'bulb'
+  intervalShutterSec: 14.0,
+  intervalShots: 30,
   bulbTargetSec: 30,
-  holdShutterSec: 1.0,
-  holdGoalMin: 5,
   ndStops: 10,
   baseShutterIdx: 4,
   stackChecks: {},
@@ -1224,14 +1141,19 @@ const BASE_SHUTTERS = [
   { label: '4s',     val: 4 }
 ];
 
-// Helper: Effective focal length & valid apertures (respects 55-210mm variable max aperture & 1.7x TC with zero light loss!)
 function getEffectiveFocal() {
-  const mult = (state.kitKey === 'a5000_55210' && state.tcEnabled) ? 1.7 : 1.0;
+  if (state.kitKey === 'pocket_20') {
+    return state.pocketTele ? 22.06 : 7.35; // 60mm eq vs 20mm eq
+  }
+  const mult = (state.kitKey === 'a6400_55210' && state.tcEnabled) ? 1.7 : 1.0;
   return state.baseFocal * mult;
 }
 function getValidApertures() {
   const kit = KITS[state.kitKey];
-  if (state.kitKey !== 'a5000_55210') return kit.apertures;
+  if (state.kitKey === 'pocket_20') {
+    return state.pocketTele ? [2.8, 4.0, 5.6, 8.0] : [2.0, 2.8, 4.0, 5.6, 8.0];
+  }
+  if (state.kitKey !== 'a6400_55210') return kit.apertures;
   let minAp = 4.5;
   if (state.baseFocal >= 165) minAp = 6.3;
   else if (state.baseFocal >= 120) minAp = 5.6;
@@ -1245,21 +1167,23 @@ function getCurrentAperture() {
   return aps[state.apIndex];
 }
 function getKitDisplayName() {
-  const kit = KITS[state.kitKey];
-  if (state.kitKey === 'a5000_55210' && state.tcEnabled) {
-    return `a5000 + 55-210mm + 1.7× (${Math.round(getEffectiveFocal())}mm)`;
+  if (state.kitKey === 'pocket_20') {
+    return state.pocketTele ? '오즈모 포켓 4P (60mm 망원 F2.8)' : '오즈모 포켓 4P (20mm 광각 F2.0)';
   }
-  if (state.kitKey === 'a5000_55210') {
-    return `a5000 + 55-210mm (${Math.round(state.baseFocal)}mm)`;
+  if (state.kitKey === 'a6400_55210' && state.tcEnabled) {
+    return `α6400 + 55-210mm + 1.7× (${Math.round(getEffectiveFocal())}mm)`;
   }
-  return kit.name;
+  if (state.kitKey === 'a6400_55210') {
+    return `α6400 + 55-210mm (${Math.round(state.baseFocal)}mm)`;
+  }
+  return KITS[state.kitKey].name;
 }
 
 function selectKit(kitKey, keepFocal) {
   state.kitKey = kitKey;
   const kit = KITS[kitKey];
   if (!keepFocal) state.baseFocal = kit.baseFocal;
-  if (kitKey !== 'a5000_55210') state.tcEnabled = false;
+  if (kitKey !== 'a6400_55210') state.tcEnabled = false;
   state.apIndex = 0;
   state.mp = kit.defaultMp;
   if (state.focusDist < kit.minFocus) state.focusDist = kit.minFocus;
@@ -1272,28 +1196,46 @@ function selectKit(kitKey, keepFocal) {
   if (kit.isZoom) {
     document.getElementById('focalSlider').value = state.baseFocal;
   }
-  updateTcBarUI();
+  updateExtraBarsUI();
+  updateAllCalculations();
+}
+
+function togglePocketFocal() {
+  if (state.kitKey !== 'pocket_20') return;
+  state.pocketTele = !state.pocketTele;
+  state.apIndex = 0;
+  updateExtraBarsUI();
   updateAllCalculations();
 }
 
 function toggleTeleconverter() {
-  if (state.kitKey !== 'a5000_55210') return;
+  if (state.kitKey !== 'a6400_55210') return;
   state.tcEnabled = !state.tcEnabled;
-  updateTcBarUI();
+  updateExtraBarsUI();
   updateAllCalculations();
 }
 
-function updateTcBarUI() {
+function updateExtraBarsUI() {
+  // Pocket 4P bar
+  const pBar = document.getElementById('pocketFocalBar');
+  const pSub = document.getElementById('pocketSub');
+  pBar.classList.toggle('visible', state.kitKey === 'pocket_20');
+  pBar.classList.toggle('on', state.pocketTele);
+  pSub.innerHTML = state.pocketTele
+    ? `<b style="color:var(--accent);">60mm 망원(3×) 활성</b> · F2.8 · 인물·클로즈업 압축 화각`
+    : `현재 20mm 광각(1×) · F2.0 — 터치 시 60mm 망원(F2.8) 전환`;
+
+  // 1.7x Teleconverter bar
   const bar = document.getElementById('tcToggleBar');
   const sub = document.getElementById('tcStatusSub');
-  bar.classList.toggle('visible', state.kitKey === 'a5000_55210');
+  bar.classList.toggle('visible', state.kitKey === 'a6400_55210');
   bar.classList.toggle('on', state.tcEnabled);
   const eff = getEffectiveFocal();
-  const eq = Math.round(eff * 1.53);
+  const eq = Math.round(eff * 1.52);
   if (state.tcEnabled) {
     sub.innerHTML = `<b style="color:var(--accent);">장착 ON</b> · 실초점 ${eff.toFixed(0)}mm (환산 ${eq}mm · 조리개 손실 없음)`;
   } else {
-    sub.textContent = `장착 OFF · 현재 ${Math.round(state.baseFocal)}mm (환산 ${Math.round(state.baseFocal*1.53)}mm)`;
+    sub.textContent = `장착 OFF · 현재 ${Math.round(state.baseFocal)}mm (환산 ${Math.round(state.baseFocal*1.52)}mm)`;
   }
 }
 
@@ -1325,14 +1267,14 @@ function switchSubTab(parentKey, subId, btnEl) {
 
 // ==================== 2. 스마트 노출계 & 안전 EXIF 파서 ====================
 const SAMPLE_SCENES = {
-  indoor_cafe:   { title: '실내 카페 · 아이/인물', shutter: '1/60', iso: 400, ev: 6.5, intent: 'bokeh' },
-  day_portrait:  { title: '야외 공원 · 주간 인물', shutter: '1/1000', iso: 100, ev: 13.0, intent: 'bokeh' },
-  day_landscape: { title: '맑은 날 주간 풍경', shutter: '1/500', iso: 100, ev: 14.5, intent: 'sharp' },
-  car_panning:   { title: '와인딩/서킷 주행 차량', shutter: '1/250', iso: 100, ev: 12.5, intent: 'action' },
-  night_street:  { title: '밤거리 네온 야경', shutter: '1/30', iso: 1600, ev: 3.5, intent: 'bokeh' },
-  milky_way:     { title: '오도산/보현산 별·은하수', shutter: '15s', iso: 3200, ev: -3.0, intent: 'night' },
-  full_moon:     { title: '보름달 분화구 초망원', shutter: '1/250', iso: 100, ev: 13.5, intent: 'sharp', forceKit: 'a5000_55210', forceTc: true },
-  deep_sky:      { title: '오리온 대성운 딥스카이', shutter: '1s', iso: 3200, ev: -3.5, intent: 'night', forceKit: 'a5000_55210', forceTc: true }
+  milky_way:     { title: '16mm 별·은하수 밤하늘', shutter: '15s', iso: 3200, ev: -3.0, intent: 'night', forceKit: 'a6400_16' },
+  indoor_cafe:   { title: '실내 카페 · 아이/인물', shutter: '1/60', iso: 400, ev: 6.5, intent: 'bokeh', forceKit: 'a6400_35' },
+  day_portrait:  { title: '야외 공원 · 주간 인물', shutter: '1/1000', iso: 100, ev: 13.0, intent: 'bokeh', forceKit: 'a6400_35' },
+  day_landscape: { title: '16mm 맑은 날 주간 풍경', shutter: '1/500', iso: 100, ev: 14.5, intent: 'sharp', forceKit: 'a6400_16' },
+  car_panning:   { title: '와인딩/서킷 주행 차량', shutter: '1/250', iso: 100, ev: 12.5, intent: 'action', forceKit: 'a6400_55210', forceFocal: 120, forceTc: false },
+  night_street:  { title: '밤거리 네온 야경 인물', shutter: '1/30', iso: 1600, ev: 3.5, intent: 'bokeh', forceKit: 'a6400_35' },
+  full_moon:     { title: '보름달 분화구 초망원', shutter: '1/250', iso: 100, ev: 13.5, intent: 'sharp', forceKit: 'a6400_55210', forceFocal: 210, forceTc: true },
+  deep_sky:      { title: '오리온 대성운 딥스카이', shutter: '1s', iso: 3200, ev: -3.5, intent: 'night', forceKit: 'a6400_55210', forceFocal: 210, forceTc: true }
 };
 
 function loadSampleScene(key, chipEl) {
@@ -1357,9 +1299,9 @@ function loadSampleScene(key, chipEl) {
   });
 
   if (s.forceKit) {
-    state.baseFocal = 210;
+    if (s.forceFocal) state.baseFocal = s.forceFocal;
     state.tcEnabled = !!s.forceTc;
-    selectKit(s.forceKit, true);
+    selectKit(s.forceKit, !!s.forceFocal);
   } else {
     calculateMeterRecommendation();
   }
@@ -1447,7 +1389,7 @@ function parseExifFromArrayBuffer(buffer) {
 
 function handlePhotoUpload(e) {
   const file = e.target.files && e.target.files[0];
-  e.target.value = ''; // Reset so re-selecting same photo works in Safari
+  e.target.value = '';
   if (!file) return;
 
   const reader = new FileReader();
@@ -1538,8 +1480,9 @@ function calculateMeterRecommendation() {
   const safeHandheldDenom = Math.max(60, Math.round(eqFocal * 1.15));
   if (state.intent === 'night' && ev <= 0) {
     shutterSec = computeNpfSeconds(kit, effFocal, f, state.mp);
-    iso = ev <= -2 ? 3200 : 1600;
-    tripod = '삼각대 + 릴리즈 필수';
+    // α6400 dual-gain sensor sweet spot: ISO 1600 or 3200 (or 6400 for dark F2.8/F6.3)
+    iso = (ev <= -2.5 && f >= 2.8) ? 3200 : 1600;
+    tripod = '삼각대 필수';
   } else {
     const minSafeShutter = state.intent === 'action' ? (1 / Math.max(500, safeHandheldDenom)) : (1 / safeHandheldDenom);
     const rawT = (f * f) / Math.pow(2, ev);
@@ -1549,19 +1492,19 @@ function calculateMeterRecommendation() {
     } else {
       shutterSec = minSafeShutter;
       const neededIso = 100 * (rawT / shutterSec);
-      const maxCleanIso = kit.type === 'gimbal' ? 1600 : 3200;
+      const maxCleanIso = kit.type === 'gimbal' ? 1600 : 6400; // α6400 handles ISO 6400 cleanly!
       if (neededIso > maxCleanIso) {
         iso = maxCleanIso;
         shutterSec = rawT / (iso / 100);
         if (shutterSec > 1 / safeHandheldDenom) tripod = '삼각대/릴리즈 권장';
       } else {
-        const stdIsos = [100, 200, 400, 800, 1600, 3200];
-        iso = stdIsos.find(x => x >= neededIso) || 3200;
+        const stdIsos = [100, 200, 400, 800, 1600, 3200, 6400];
+        iso = stdIsos.find(x => x >= neededIso) || 6400;
       }
     }
   }
 
-  if (state.kitKey === 'a5000_55210' && state.tcEnabled && shutterSec > 1 / 500) {
+  if (state.kitKey === 'a6400_55210' && state.tcEnabled && shutterSec > 1 / 500) {
     tripod = '삼각대 + 릴리즈 필수';
   }
 
@@ -1573,42 +1516,45 @@ function calculateMeterRecommendation() {
   document.getElementById('recIso').textContent = iso;
 
   const warnEl = document.getElementById('meterShakeWarn');
-  if (state.kitKey === 'a5000_55210' && state.tcEnabled) {
+  if (state.kitKey === 'a6400_55210' && state.tcEnabled) {
     warnEl.style.display = 'block';
-    warnEl.innerHTML = `⚠️ <b>1.7× 초망원(환산 ${Math.round(eqFocal)}mm) 주의:</b> 미세한 손떨림도 크게 번집니다. 손각대는 <b>1/${Math.max(500, Math.round(eqFocal))}초 이상</b> 유지하고, 달·별 촬영 시엔 반드시 <b>삼각대 + 유선 릴리즈 + OSS(손떨방) OFF</b>로 찍으세요!`;
+    warnEl.innerHTML = `⚠️ <b>1.7× 초망원(환산 ${Math.round(eqFocal)}mm) 주의:</b> α6400 바디는 손떨방(IBIS)이 없으므로 반드시 <b>삼각대 + 유선 릴리즈 + 렌즈 OSS OFF</b>로 촬영하세요!`;
+  } else if (state.kitKey === 'a6400_16' && state.intent !== 'night' && shutterSec > 1/30) {
+    warnEl.style.display = 'block';
+    warnEl.innerHTML = `💡 <b>SEL16F28 참고:</b> 16mm 렌즈에는 광학 손떨방(OSS)이 없으므로 손각대 촬영 시 <b>1/30초 이상</b> 확보를 권장합니다.`;
   } else {
     warnEl.style.display = 'none';
   }
 
   if (kit.type === 'mirrorless') {
     steps.push(`상단 모드 다이얼을 <b>[${mode}]</b>로 돌리세요.`);
-    steps.push(`우측 휠로 조리개 <b>F${f}</b>${(state.intent === 'action' || state.intent === 'night') ? `, 셔터 <b>${formatShutterNice(shutterSec)}</b>` : ''}에 맞추세요.`);
-    steps.push(`<b>[ISO]</b>를 눌러 <b>ISO ${iso}</b> 설정 (주간 스냅은 ISO AUTO도 편해요).`);
+    steps.push(`컨트롤 다이얼로 조리개 <b>F${f}</b>${(state.intent === 'action' || state.intent === 'night') ? `, 셔터 <b>${formatShutterNice(shutterSec)}</b>` : ''} 설정.`);
     if (state.intent === 'night') {
-      steps.push(`삼각대 고정 후 <b>유선 릴리즈</b>로 진동 없이 촬영하세요. (${state.tcEnabled ? '357mm 초망원은 1초 내외 연사 스태킹 추천!' : 'OSS 끄기 권장'})`);
+      steps.push(`<b>ISO ${iso}</b> 고정 + <b>MF(수동초점)</b> 전환 후 <b>초점 확대</b>로 밝은 별을 가장 작은 점으로 맞추세요.`);
+      steps.push(`α6400 내장 <b>[인터벌 촬영 기능]</b>으로 20~30장 연사 후 스태킹하면 노이즈가 극적으로 줄어듭니다.`);
     } else if (state.intent === 'action') {
-      steps.push(`초점 모드 <b>AF-C(연속 초점)</b> + 드라이브 <b>연사</b>로 맞추면 움직이는 피사체도 선명합니다.`);
+      steps.push(`<b>AF-C + [트래킹: 확장 플렉시블 스팟]</b>으로 반셔터만 잡으면 α6400이 피사체를 끝까지 자동 추적합니다!`);
     } else if (state.intent === 'bokeh') {
-      steps.push(`피사체 눈에 초점을 맞추고 반셔터 후 딸-깍 찍으세요.`);
+      steps.push(`<b>AF-C + 얼굴/눈 우선 AF 켬</b> 상태에서 반셔터만 누르면 리얼타임 Eye AF가 눈에 초점을 칼같이 고정합니다.`);
     } else {
-      steps.push(`달 촬영이라면 초점을 <b>MF(수동) + 피킹/확대</b>로 달 테두리에 칼같이 맞추세요.`);
+      steps.push(`<b>ISO ${iso}</b> 설정 후, 달 촬영 시에는 MF 확대로 달 테두리에 초점을 맞추고 릴리즈로 누르세요.`);
     }
   } else {
-    steps.push(`포켓 4 Pro 화면 우측 하단 <b>[PRO]</b> 모드 활성화 → 화각 <b>${kit.id === 'pocket_20' ? '20mm(1x)' : '60mm(3x)'}</b> 선택.`);
-    steps.push(`셔터 <b>${formatShutterNice(shutterSec)}</b> · <b>ISO ${iso}</b>로 맞추고, 주간 영상은 ND 필터를 장착하세요.`);
+    steps.push(`포켓 4 Pro 화면 우측 하단 <b>[PRO]</b> 활성화 → <b>${state.pocketTele ? '60mm 망원(3x)' : '20mm 광각(1x)'}</b> 선택.`);
+    steps.push(`셔터 <b>${formatShutterNice(shutterSec)}</b> · <b>ISO ${iso}</b>로 맞추고 낮 야외에서는 마그네틱 ND 필터를 쓰세요.`);
   }
   document.getElementById('recStepsList').innerHTML = steps.map((s, i) => `<li><span class="step-badge">${i+1}</span><span>${s}</span></li>`).join('');
 }
 
-// ==================== 3. 초점·심도 & 초망원 뷰파인더 ====================
+// ==================== 3. 초점·심도 & 화각·뷰파인더 시뮬레이터 ====================
 function sliderToFocusDist(v) {
   const minF = KITS[state.kitKey].minFocus;
-  const maxF = (state.kitKey === 'a5000_55210') ? 450 : 60;
+  const maxF = (state.kitKey === 'a6400_55210') ? 450 : 60;
   return minF * Math.pow(maxF / minF, v / 100);
 }
 function focusDistToSlider(d) {
   const minF = KITS[state.kitKey].minFocus;
-  const maxF = (state.kitKey === 'a5000_55210') ? 450 : 60;
+  const maxF = (state.kitKey === 'a6400_55210') ? 450 : 60;
   const clamped = Math.max(minF, Math.min(maxF, d));
   return 100 * Math.log(clamped / minF) / Math.log(maxF / minF);
 }
@@ -1630,7 +1576,7 @@ function stepAperture(delta) {
 }
 function setBaseFocalLen(val) {
   state.baseFocal = parseFloat(val);
-  updateTcBarUI();
+  updateExtraBarsUI();
   updateAllCalculations();
 }
 
@@ -1701,8 +1647,8 @@ function updateDofUI() {
 
   const distToX = (d) => {
     if (d === Infinity) return 345;
-    const clamped = Math.max(0.25, Math.min(80, d));
-    return 52 + (Math.log(clamped / 0.25) / Math.log(80 / 0.25)) * 278;
+    const clamped = Math.max(0.24, Math.min(80, d));
+    return 52 + (Math.log(clamped / 0.24) / Math.log(80 / 0.24)) * 278;
   };
   const personX = distToX(state.focusDist);
   const nearX = distToX(res.near_m);
@@ -1740,7 +1686,7 @@ function openHfCardModal() {
 }
 function closeHfCardModal() { document.getElementById('hfModal').classList.remove('open'); }
 
-// Super-telephoto Viewfinder Simulator
+// Viewfinder Simulator
 function selectFovTarget(target, chipEl) {
   state.fovTarget = target;
   document.querySelectorAll('#dof-fov .sample-chip').forEach(c => c.classList.remove('active'));
@@ -1775,11 +1721,9 @@ function drawFovCanvas() {
   document.getElementById('fovDegVal').textContent = `${fovH.toFixed(1)}° × ${fovV.toFixed(1)}°`;
   document.getElementById('fovMoonPxVal').innerHTML = `${moonPx}<span class="metric-unit"> px</span>`;
 
-  // Background sky
   ctx.fillStyle = '#070b10';
   ctx.fillRect(0, 0, W, H);
 
-  // Subtle background stars (deterministic)
   for (let i = 0; i < 65; i++) {
     const sx = ((i * 73 + 17) % 100) / 100 * W;
     const sy = ((i * 41 + 29) % 100) / 100 * H;
@@ -1788,7 +1732,6 @@ function drawFovCanvas() {
     ctx.beginPath(); ctx.arc(sx, sy, sr, 0, Math.PI * 2); ctx.fill();
   }
 
-  // Rule-of-thirds viewfinder grid
   ctx.strokeStyle = 'rgba(255,255,255,0.12)';
   ctx.lineWidth = 1;
   ctx.beginPath();
@@ -1812,7 +1755,6 @@ function drawFovCanvas() {
     grad.addColorStop(1, '#9ca3af');
     ctx.fillStyle = grad;
     ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
-    // Subtle craters
     ctx.fillStyle = 'rgba(75,85,99,0.28)';
     ctx.beginPath(); ctx.arc(cx - r*0.3, cy - r*0.15, r*0.22, 0, Math.PI*2); ctx.fill();
     ctx.beginPath(); ctx.arc(cx + r*0.22, cy + r*0.2, r*0.28, 0, Math.PI*2); ctx.fill();
@@ -1860,24 +1802,35 @@ function drawFovCanvas() {
     });
   } else {
     const bandW = Math.max(18, 12 * pxPerDeg);
-    headline = fovH >= 30 ? '은하수 중심부 코어와 지평선을 여유롭게 담는 광각/표준 화각입니다' : '은하수 전체보다 성운·성단 클로즈업에 어울리는 망원 화각입니다';
+    headline = fovH >= 60
+      ? `16mm 광각(${fovH.toFixed(0)}°)으로 은하수 아치와 전경 산능선을 시원하게 한 번에 담습니다!`
+      : fovH >= 30
+        ? '은하수 중심부 코어 부분을 큼직하게 잘라 담는 표준 화각입니다'
+        : '은하수 전체보다 성운·성단 클로즈업에 어울리는 망원 화각입니다';
     ctx.save();
     ctx.translate(cx, cy);
     ctx.rotate(-0.55);
     const grad = ctx.createLinearGradient(-bandW, 0, bandW, 0);
     grad.addColorStop(0, 'rgba(0,0,0,0)');
-    grad.addColorStop(0.35, 'rgba(243,179,61,0.22)');
-    grad.addColorStop(0.5, 'rgba(255,245,214,0.45)');
-    grad.addColorStop(0.65, 'rgba(147,197,253,0.22)');
+    grad.addColorStop(0.35, 'rgba(243,179,61,0.25)');
+    grad.addColorStop(0.5, 'rgba(255,245,214,0.48)');
+    grad.addColorStop(0.65, 'rgba(147,197,253,0.25)');
     grad.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = grad;
     ctx.fillRect(-bandW, -H, bandW*2, H*2);
     ctx.restore();
+    // Horizon mountain silhouette for wide angle reference
+    if (fovH >= 55) {
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.moveTo(0, H); ctx.lineTo(0, H*0.84); ctx.lineTo(W*0.3, H*0.74);
+      ctx.lineTo(W*0.62, H*0.82); ctx.lineTo(W, H*0.72); ctx.lineTo(W, H);
+      ctx.closePath(); ctx.fill();
+    }
   }
 
-  // HUD overlay text
-  ctx.fillStyle = 'rgba(0,0,0,0.55)';
-  ctx.fillRect(8, 8, 175, 22);
+  ctx.fillStyle = 'rgba(0,0,0,0.58)';
+  ctx.fillRect(8, 8, 185, 22);
   ctx.fillStyle = '#f3b33d';
   ctx.font = 'bold 11px sans-serif';
   ctx.fillText(`${Math.round(effF)}mm (환산 ${Math.round(eqF)}mm) · F${getCurrentAperture()}`, 14, 23);
@@ -1893,7 +1846,7 @@ function drawFovCanvas() {
   }
 }
 
-// ==================== 4. 유선 릴리즈(홀드) 벌브 · 연사 · ND · 포커스 스태킹 ====================
+// ==================== 4. α6400 내장 인터벌 · 유선 릴리즈 BULB · ND · 포커스 스태킹 ====================
 let audioCtx = null;
 function unlockAudio() {
   try {
@@ -1922,13 +1875,13 @@ let timerState = { running: false, endTimeMs: 0, totalSec: 30, intervalId: null,
 function setReleaseMode(mode) {
   resetMainTimer();
   state.releaseMode = mode;
+  document.getElementById('modeIntervalBtn').className = mode === 'interval' ? 'btn-primary' : 'btn-secondary';
   document.getElementById('modeBulbBtn').className = mode === 'bulb' ? 'btn-primary' : 'btn-secondary';
-  document.getElementById('modeHoldBtn').className = mode === 'hold' ? 'btn-primary' : 'btn-secondary';
+  document.getElementById('modeIntervalBtn').style.padding = '9px';
   document.getElementById('modeBulbBtn').style.padding = '9px';
-  document.getElementById('modeHoldBtn').style.padding = '9px';
+  document.getElementById('intervalControlsBox').style.display = mode === 'interval' ? 'block' : 'none';
   document.getElementById('bulbControlsBox').style.display = mode === 'bulb' ? 'block' : 'none';
-  document.getElementById('holdControlsBox').style.display = mode === 'hold' ? 'block' : 'none';
-  updateHoldCalcUI();
+  updateIntervalCalcUI();
   updateTimerIdleDisplay();
 }
 
@@ -1942,45 +1895,48 @@ function setBulbSeconds(sec, chipEl) {
 }
 function stepBulbSec(d) { setBulbSeconds(state.bulbTargetSec + d); }
 
-function syncHoldToNpf() {
+function syncIntervalToNpf() {
   const npf = computeNpfSeconds(KITS[state.kitKey], getEffectiveFocal(), getCurrentAperture(), state.mp);
-  state.holdShutterSec = Math.max(0.5, Math.round(npf * 2) / 2);
-  updateHoldCalcUI();
+  state.intervalShutterSec = Math.max(0.5, Math.round(npf * 2) / 2);
+  updateIntervalCalcUI();
   updateTimerIdleDisplay();
 }
-function stepHoldShutter(d) {
-  state.holdShutterSec = Math.max(0.5, Math.min(30, Math.round((state.holdShutterSec + d) * 10) / 10));
-  updateHoldCalcUI();
+function stepIntervalShutter(d) {
+  state.intervalShutterSec = Math.max(0.5, Math.min(30, Math.round((state.intervalShutterSec + d) * 10) / 10));
+  updateIntervalCalcUI();
   updateTimerIdleDisplay();
 }
-function setHoldGoalMin(min, chipEl) {
-  state.holdGoalMin = min;
-  document.querySelectorAll('#holdControlsBox .sample-chip').forEach(c => c.classList.remove('active'));
+function setIntervalShots(shots, chipEl) {
+  state.intervalShots = shots;
+  document.querySelectorAll('#intervalControlsBox .sample-chip').forEach(c => c.classList.remove('active'));
   if (chipEl) chipEl.classList.add('active');
-  updateHoldCalcUI();
+  updateIntervalCalcUI();
   updateTimerIdleDisplay();
 }
 
-function getHoldTotalWallSeconds() {
-  const goalSec = state.holdGoalMin * 60;
-  const shots = Math.max(1, Math.ceil(goalSec / state.holdShutterSec));
-  return Math.round(shots * (state.holdShutterSec + 0.4));
+function getIntervalWallSeconds() {
+  const gap = Math.ceil(state.intervalShutterSec + 2); // shutter + buffer write time
+  return state.intervalShots * gap;
 }
 
-function updateHoldCalcUI() {
+function updateIntervalCalcUI() {
   const npf = computeNpfSeconds(KITS[state.kitKey], getEffectiveFocal(), getCurrentAperture(), state.mp);
   document.getElementById('holdNpfHint').textContent = npf.toFixed(1) + '초';
-  document.getElementById('holdShutterDisp').textContent = state.holdShutterSec.toFixed(1);
-  const goalSec = state.holdGoalMin * 60;
-  const shots = Math.max(1, Math.ceil(goalSec / state.holdShutterSec));
-  const totalWall = Math.round(shots * (state.holdShutterSec + 0.4));
-  const m = Math.floor(totalWall / 60), s = totalWall % 60;
-  const gb = ((shots * 20) / 1024).toFixed(1); // ~20MB per a5000 ARW RAW
+  document.getElementById('intShutterDisp').textContent = state.intervalShutterSec.toFixed(1);
 
-  document.getElementById('holdTotalExpLbl').textContent = `${state.holdGoalMin}분 (${goalSec}초 누적)`;
-  document.getElementById('holdShotsVal').innerHTML = `${shots}<span class="metric-unit"> 장</span>`;
-  document.getElementById('holdDurationVal').textContent = `${m}분 ${s}초`;
-  document.getElementById('holdStorageVal').innerHTML = `${gb}<span class="metric-unit"> GB</span>`;
+  const gap = Math.ceil(state.intervalShutterSec + 2);
+  const totalWall = state.intervalShots * gap;
+  const totalExp = Math.round(state.intervalShots * state.intervalShutterSec);
+  const m = Math.floor(totalWall / 60), s = totalWall % 60;
+  const expM = Math.floor(totalExp / 60), expS = totalExp % 60;
+  const gb = ((state.intervalShots * 24) / 1024).toFixed(1); // ~24MB per α6400 ARW RAW
+
+  document.getElementById('intTotalExpLbl').textContent = `${state.intervalShots}장 (누적 ${expM}분 ${expS}초)`;
+  document.getElementById('intGapVal').innerHTML = `${gap}<span class="metric-unit"> 초</span>`;
+  document.getElementById('intDurationVal').textContent = `${m}분 ${s}초`;
+  document.getElementById('intStorageVal').innerHTML = `${gb}<span class="metric-unit"> GB</span>`;
+  document.getElementById('intMenuGapTxt').textContent = `${gap}초`;
+  document.getElementById('intMenuShotsTxt').textContent = `${state.intervalShots}매`;
 }
 
 function fmtMMSS(sec) {
@@ -1992,26 +1948,26 @@ function fmtMMSS(sec) {
 
 function updateTimerIdleDisplay() {
   if (timerState.running) return;
-  const sec = state.releaseMode === 'bulb' ? state.bulbTargetSec : getHoldTotalWallSeconds();
+  const sec = state.releaseMode === 'bulb' ? state.bulbTargetSec : getIntervalWallSeconds();
   document.getElementById('timerDisplay').textContent = fmtMMSS(sec);
   document.getElementById('timerBarFill').style.width = '0%';
   document.getElementById('timerSubStatus').textContent = state.releaseMode === 'bulb'
-    ? 'a5000을 BULB로 맞추고 유선 릴리즈 HOLD 잠금과 동시에 시작하세요'
-    : '드라이브 [연사] 모드에서 릴리즈 HOLD 잠금과 동시에 시작하세요';
+    ? 'α6400을 BULB로 맞추고 유선 릴리즈 HOLD 잠금과 동시에 시작하세요'
+    : 'α6400 [인터벌 촬영 기능]에서 셔터를 누름과 동시에 시작하세요';
 }
 
 function toggleMainTimer() {
-  unlockAudio(); // Crucial for iOS Safari sound playback!
+  unlockAudio();
   const btn = document.getElementById('timerStartBtn');
   if (timerState.running) {
     clearInterval(timerState.intervalId);
     timerState.running = false;
     btn.className = 'btn-primary';
     btn.textContent = '▶️ 타이머 다시 시작';
-    document.getElementById('timerSubStatus').textContent = '일시 정지됨 — 릴리즈 HOLD를 해제하세요';
+    document.getElementById('timerSubStatus').textContent = '일시 정지됨';
     return;
   }
-  const totalSec = state.releaseMode === 'bulb' ? state.bulbTargetSec : getHoldTotalWallSeconds();
+  const totalSec = state.releaseMode === 'bulb' ? state.bulbTargetSec : getIntervalWallSeconds();
   timerState.totalSec = totalSec;
   timerState.endTimeMs = Date.now() + totalSec * 1000;
   timerState.running = true;
@@ -2019,8 +1975,8 @@ function toggleMainTimer() {
   playBeep(660, 120);
 
   btn.className = 'btn-danger';
-  btn.textContent = '⏹️ 정지 (릴리즈 해제)';
-  document.getElementById('timerSubStatus').textContent = '🔴 노출 진행 중... 삼각대를 건드리지 마세요!';
+  btn.textContent = '⏹️ 정지';
+  document.getElementById('timerSubStatus').textContent = '🔴 촬영 진행 중... 삼각대를 건드리지 마세요!';
 
   timerState.intervalId = setInterval(() => {
     const remMs = timerState.endTimeMs - Date.now();
@@ -2038,7 +1994,9 @@ function toggleMainTimer() {
       timerState.running = false;
       document.getElementById('timerDisplay').textContent = '00:00';
       document.getElementById('timerBarFill').style.width = '100%';
-      document.getElementById('timerSubStatus').textContent = '✅ 완료! 지금 유선 릴리즈 HOLD를 해제하세요!';
+      document.getElementById('timerSubStatus').textContent = state.releaseMode === 'bulb'
+        ? '✅ 완료! 지금 유선 릴리즈 HOLD를 해제하세요!'
+        : '✅ 인터벌 촬영 완료! 이제 렌즈캡을 닫고 다크 프레임을 찍으세요!';
       btn.className = 'btn-primary';
       btn.textContent = '▶️ 다시 시작 (알림음 ON)';
       playBeep(980, 420);
@@ -2062,8 +2020,8 @@ function resetMainTimer() {
 
 function renderCalibChecklist() {
   const items = [
-    { title: '삼각대 고정 + 렌즈 손떨림 보정(OSS) OFF', desc: '삼각대 위에서 OSS가 켜져 있으면 오히려 별이 미세하게 흔들립니다' },
-    { title: '라이트 프레임 (본촬영) 완료', desc: '별/성운 본촬영 — 유선 릴리즈 HOLD로 진동 없이 촬영' },
+    { title: '삼각대 고정 + 렌즈 손떨방(OSS) OFF + 장노출 NR 끔', desc: 'α6400 메뉴 [장노출 NR: 끔]으로 두어야 컷당 대기시간이 2배로 늘어나지 않습니다' },
+    { title: '라이트 프레임 (본촬영) 완료', desc: 'α6400 인터벌 기능 또는 유선 릴리즈 HOLD로 본촬영 진행' },
     { title: '다크 프레임 20장 (렌즈캡 닫고 동일 세팅)', desc: '본촬영과 똑같은 ISO·셔터속도로 뚜껑 닫고 촬영 (열노이즈/핫픽셀 제거)' },
     { title: '바이어스 프레임 20장 (뚜껑 닫고 1/4000s)', desc: '최단 셔터속도·동일 ISO로 촬영 (센서 읽기 노이즈 제거)' }
   ];
@@ -2135,7 +2093,6 @@ function renderDynamicFocusStack() {
     const d = computeDof(effF, N, cur, kit.coc);
     cuts.push({ dist: cur, near: d.near_m, far: d.far_m });
     if (d.far_m === Infinity || cur >= d.H_m) break;
-    // Next cut focuses at 85% overlap toward far limit
     cur = Math.round((cur + (d.far_m - cur) * 1.45) * 100) / 100;
     if (cur > 80) break;
   }
@@ -2157,7 +2114,7 @@ function renderDynamicFocusStack() {
 function toggleStackCut(idx) { state.stackChecks[idx] = !state.stackChecks[idx]; renderDynamicFocusStack(); }
 function resetStackChecks() { state.stackChecks = {}; renderDynamicFocusStack(); }
 
-// ==================== 5. 정밀 천문 계산 엔진 (달 위상·방위·고도·은하수·암흑시간) ====================
+// ==================== 5. 정밀 천문 계산 엔진 ====================
 const RAD = Math.PI / 180;
 const DEG = 180 / Math.PI;
 
@@ -2201,7 +2158,7 @@ function getAstroSnapshot(dateObj, lat, lon) {
   const moon = getMoonPos(d);
   const sunH = raDecToAltAz(sun.ra, sun.dec, d, lat, lon);
   const moonH = raDecToAltAz(moon.ra, moon.dec, d, lat, lon);
-  const mwH = raDecToAltAz(266.4168, -29.0078, d, lat, lon); // Galactic Center Sgr A*
+  const mwH = raDecToAltAz(266.4168, -29.0078, d, lat, lon);
 
   const cosPhi = Math.sin(sun.dec * RAD) * Math.sin(moon.dec * RAD) +
                  Math.cos(sun.dec * RAD) * Math.cos(moon.dec * RAD) * Math.cos((moon.ra - sun.ra) * RAD);
@@ -2232,7 +2189,6 @@ function getMoonPhaseKorean(illum, waxing) {
 function drawMoonPhaseSvg(illum, waxing) {
   const svg = document.getElementById('moonPhaseSvg');
   const r = 32, cx = 40, cy = 40;
-  // Terminator horizontal radius
   const k = illum / 100;
   const rx = Math.max(0.15, Math.abs(2 * k - 1) * r);
   let path = '';
@@ -2250,7 +2206,6 @@ function drawMoonPhaseSvg(illum, waxing) {
 }
 
 function parseLocalKstDate(dateStr, hour, minute) {
-  // Always construct KST (+09:00) explicitly to avoid UTC midnight browser bugs
   const [y, m, d] = dateStr.split('-').map(Number);
   const utcMs = Date.UTC(y, m - 1, d, hour - 9, minute, 0);
   return new Date(utcMs);
@@ -2271,7 +2226,6 @@ function setCalendarFilter(f, chipEl) {
 }
 
 function analyzeNight(dateStr) {
-  // Scan 24h for moonrise/moonset (00:00 ~ 23:50 KST) & scan night (18:00 ~ 06:00 KST next day)
   let riseStr = '없음', setStr = '없음';
   let prevAlt = null;
   for (let m = 0; m <= 1440; m += 10) {
@@ -2286,7 +2240,6 @@ function analyzeNight(dateStr) {
     prevAlt = alt;
   }
 
-  // Night scan: 18:00 to 30:00 (next day 06:00) in 15-min steps (49 samples)
   const samples = [];
   let maxMwAlt = -90;
   let darkMoonlessMins = 0;
@@ -2298,7 +2251,7 @@ function analyzeNight(dateStr) {
     const totalMin = 18 * 60 + i * 15;
     const dt = parseLocalKstDate(dateStr, Math.floor(totalMin / 60), totalMin % 60);
     const snap = getAstroSnapshot(dt, state.lat, state.lon);
-    if (i === 20) midSnap = snap; // 23:00 KST
+    if (i === 20) midSnap = snap;
     if (snap.mwH.alt > maxMwAlt) maxMwAlt = snap.mwH.alt;
 
     const isDark = snap.sunH.alt <= -14;
@@ -2316,11 +2269,9 @@ function analyzeNight(dateStr) {
     samples.push({ i, totalMin, moonAlt: snap.moonH.alt, mwAlt: snap.mwH.alt, isDark, moonFree });
   }
 
-  // Star score: heavily rewards moonless dark hours + low illumination
   const darkRatio = darkTotalMins > 0 ? (darkMoonlessMins / darkTotalMins) : 0;
   const starScore = Math.min(99, Math.max(10, Math.round(darkRatio * 75 + (100 - midSnap.illum) * 0.25)));
 
-  // Moon crater shooting score: 45%~95% waxing/waning gibbous & quarters give crisp crater shadows!
   let moonScore = 0;
   if (midSnap.illum < 12) moonScore = midSnap.illum * 2;
   else if (midSnap.illum <= 88) moonScore = Math.round(70 + (midSnap.illum / 88) * 28);
@@ -2351,13 +2302,12 @@ function updateMoonPlanner() {
   document.getElementById('moonShootScoreVal').textContent = info.moonScore + '점';
   document.getElementById('mwPeakNightVal').textContent = info.maxMwAlt > 0 ? info.maxMwAlt.toFixed(1) + '°' : '비시즌';
 
-  // Golden Time Guidance
   if (info.darkMoonlessMins >= 240) {
     const hrs = (info.darkMoonlessMins / 60).toFixed(1);
     document.getElementById('goldenActionTitle').textContent = '🌌 달 피해서 별·은하수 찍기 최상!';
     document.getElementById('goldenTimeHours').textContent = `${info.moonlessStart} ~ ${info.moonlessEnd} (약 ${hrs}시간 암흑)`;
     document.getElementById('goldenTimeTip').textContent = info.maxMwAlt >= 12
-      ? `은하수 중심부도 남쪽 하늘 ${info.maxMwAlt.toFixed(0)}°까지 올라옵니다! 35mm F1.8(6.8초 · ISO 3200)과 1.7× 초망원 성운 스태킹 모두 최고의 날입니다.`
+      ? `은하수 중심부도 남쪽 하늘 ${info.maxMwAlt.toFixed(0)}°까지 올라옵니다! 16mm F2.8(14.5초)과 35mm F1.8(6.8초) 모두 최고의 날입니다.`
       : `은하수 중심부는 계절상 낮에 뜨지만, 달빛이 없어 오리온 대성운(M42)·안드로메다(M31)·별궤적 촬영에 완벽한 암흑 밤하늘입니다.`;
   } else if (info.darkMoonlessMins >= 60) {
     const hrs = (info.darkMoonlessMins / 60).toFixed(1);
@@ -2370,7 +2320,6 @@ function updateMoonPlanner() {
     document.getElementById('goldenTimeTip').textContent = `밤새 달빛(${ms.illum}%)이 강해 희미한 은하수는 묻힙니다. 대신 55-210mm + 1.7×(357mm), M모드 F8 · 1/250s · ISO 100 + 삼각대·릴리즈로 달 크레이터를 찍어보세요!`;
   }
 
-  // Draw Tonight Altitude Chart SVG
   const svg = document.getElementById('nightSkySvg');
   const mapX = (i) => 18 + (i / 48) * 324;
   const mapY = (alt) => 104 - (Math.max(-10, Math.min(80, alt)) / 80) * 86;
@@ -2455,7 +2404,7 @@ function computeNpfSeconds(kit, focal_mm, N, mp) {
 function stepMegapixels(delta) {
   state.mp = Math.max(12, Math.min(60, state.mp + delta));
   updateAstroUI();
-  updateHoldCalcUI();
+  updateIntervalCalcUI();
 }
 function updateAstroUI() {
   const kit = KITS[state.kitKey];
@@ -2478,12 +2427,11 @@ function updateAstroUI() {
   document.getElementById('astroHeadline').textContent =
     `${Math.round(effF)}mm F${N} 기준 ${npfSec.toFixed(1)}s까지 별이 점으로 찍힙니다`;
   document.getElementById('astroSubline').textContent = state.tcEnabled
-    ? `1.7× 텔레컨버터 장착(환산 ${Math.round(effF*kit.crop)}mm) 시 1초 안팎으로 짧게 연사해 스태킹하세요!`
-    : `500 법칙(${rule500Sec.toFixed(1)}s)으로 찍으면 ${state.mp}MP에서 별이 미세하게 흐릅니다`;
+    ? `1.7× 텔레컨버터 장착(환산 ${Math.round(effF*kit.crop)}mm) 시 1초 내외 인터벌 연사로 스태킹하세요!`
+    : `500 법칙(${rule500Sec.toFixed(1)}s)으로 찍으면 α6400 ${state.mp}MP에서 별이 미세하게 흐릅니다`;
 }
 
-// ==================== 6. 한글 광해 지도 (Leaflet + Korea Bortle Model + 시야 차폐각) ====================
-// Major Korean light pollution sources (lat, lon, strength, radiusKm, name)
+// ==================== 6. 한글 광해 지도 & 시야 차폐각 ====================
 const KOREA_LIGHT_SOURCES = [
   { name: '서울/수도권', lat: 37.5665, lon: 126.9780, s: 1.00, r: 34 },
   { name: '인천',       lat: 37.4563, lon: 126.7052, s: 0.78, r: 22 },
@@ -2538,22 +2486,13 @@ function bearingDeg(lat1, lon1, lat2, lon2) {
 }
 
 function estimateLightPollution(lat, lon) {
-  let totalRad = 0;
-  let maxContrib = -1;
-  let domCity = null;
-  let domDist = 999;
-
+  let totalRad = 0, maxContrib = -1, domCity = null, domDist = 999;
   for (const c of KOREA_LIGHT_SOURCES) {
     const dist = haversineKm(lat, lon, c.lat, c.lon);
     const contrib = c.s * Math.exp(-(dist * dist) / (2 * c.r * c.r));
     totalRad += contrib;
-    if (contrib > maxContrib) {
-      maxContrib = contrib;
-      domCity = c;
-      domDist = dist;
-    }
+    if (contrib > maxContrib) { maxContrib = contrib; domCity = c; domDist = dist; }
   }
-  // Map radiance to Bortle 2..9 & SQM 21.85..17.6
   let bortle = 2, sqm = 21.8;
   if (totalRad >= 0.72)      { bortle = 9; sqm = 17.8; }
   else if (totalRad >= 0.48) { bortle = 8; sqm = 18.4; }
@@ -2599,18 +2538,16 @@ function initOrRefreshMap() {
     darkLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', { maxZoom: 17 });
     osmLayer.addTo(lpMap);
 
-    // Custom Leaflet GridLayer for Korea Bortle Light Pollution Heatmap
     const LpCanvasLayer = L.GridLayer.extend({
       createTile: function(coords) {
         const tile = document.createElement('canvas');
         const size = this.getTileSize();
         tile.width = size.x; tile.height = size.y;
         const ctx = tile.getContext('2d');
-        const step = 8; // Fast smooth rendering on iPhone
+        const step = 8;
         const nw = this._map.unproject([coords.x * size.x, coords.y * size.y], coords.z);
         const se = this._map.unproject([(coords.x + 1) * size.x, (coords.y + 1) * size.y], coords.z);
 
-        // Quick bounding check around Korea to save battery
         if (nw.lat < 32.5 || se.lat > 39.2 || se.lng < 124.5 || nw.lng > 131.5) return tile;
 
         for (let py = 0; py < size.y; py += step) {
@@ -2623,9 +2560,7 @@ function initOrRefreshMap() {
               const dLat = (lat - c.lat) * 111;
               const dLon = (lon - c.lon) * 90;
               const d2 = dLat * dLat + dLon * dLon;
-              if (d2 < c.r * c.r * 12) {
-                totalRad += c.s * Math.exp(-d2 / (2 * c.r * c.r));
-              }
+              if (d2 < c.r * c.r * 12) totalRad += c.s * Math.exp(-d2 / (2 * c.r * c.r));
             }
             const [r, g, b, a] = radToColorRgba(totalRad, 210);
             ctx.fillStyle = `rgba(${r},${g},${b},${(a/255).toFixed(2)})`;
@@ -2638,7 +2573,6 @@ function initOrRefreshMap() {
     lpGridLayer = new LpCanvasLayer({ opacity: lpOpacity });
     lpGridLayer.addTo(lpMap);
 
-    // Add Star Spot Markers
     Object.keys(STAR_SPOTS).forEach(key => {
       const sp = STAR_SPOTS[key];
       const m = L.circleMarker([sp.lat, sp.lon], {
@@ -2737,15 +2671,10 @@ function locateMyGps() {
   navigator.geolocation.getCurrentPosition(
     (pos) => {
       const lat = pos.coords.latitude, lon = pos.coords.longitude;
-      if (lpMap) {
-        lpMap.setView([lat, lon], 11);
-        placeActiveMarker(lat, lon);
-      }
+      if (lpMap) { lpMap.setView([lat, lon], 11); placeActiveMarker(lat, lon); }
       updateMapPointInfo(lat, lon, '내 현재 GPS 위치');
     },
-    () => {
-      alert('GPS 위치 권한이 거부되었거나 HTTPS 환경이 아닙니다. (GitHub Pages 주소에서 열어주세요!)');
-    },
+    () => { alert('GPS 위치 권한이 거부되었거나 HTTPS 환경이 아닙니다. (GitHub Pages 주소에서 열어주세요!)'); },
     { enableHighAccuracy: true, timeout: 8000 }
   );
 }
@@ -2771,13 +2700,9 @@ function calculateSpotObstacle() {
   document.getElementById('spotMinAltVal').innerHTML = (angleDeg > 0 ? angleDeg.toFixed(1) : '0.0') + '<span class="metric-unit"> °</span>';
 
   const statusEl = document.getElementById('spotMwStatusVal');
-  if (angleDeg >= 22) {
-    statusEl.textContent = '불가 (산에 가림)'; statusEl.style.color = 'var(--danger)';
-  } else if (angleDeg >= 12) {
-    statusEl.textContent = '주의 (하단 가림)'; statusEl.style.color = 'var(--accent)';
-  } else {
-    statusEl.textContent = '가능 (시야 개방)'; statusEl.style.color = 'var(--green)';
-  }
+  if (angleDeg >= 22) { statusEl.textContent = '불가 (산에 가림)'; statusEl.style.color = 'var(--danger)'; }
+  else if (angleDeg >= 12) { statusEl.textContent = '주의 (하단 가림)'; statusEl.style.color = 'var(--accent)'; }
+  else { statusEl.textContent = '가능 (시야 개방)'; statusEl.style.color = 'var(--green)'; }
 
   const clamped = Math.max(-3, Math.min(35, angleDeg));
   const obsY = 108 - (clamped + 3) * 2.1;
@@ -2788,49 +2713,49 @@ function calculateSpotObstacle() {
   txt.setAttribute('y', Math.min(98, obsY + 14).toFixed(1));
 }
 
-// ==================== 7. 원클릭 적용 상황별 정답지 ====================
+// ==================== 7. α6400 원클릭 정답지 & 커스텀 바디 세팅 ====================
 const PRESETS_DATA = [
   {
-    title: '🌕 보름달·상현달 크레이터 초근접',
-    gear: 'a5000 + 55-210 + 1.7× (357mm)',
+    title: '🌌 오도산·보현산 은하수 아치 (SEL16F28)',
+    gear: 'α6400 + 16mm F2.8 (환산 24mm)',
+    settings: 'M 모드 · F2.8 · 14.0초(NPF) · ISO 3200 · 인터벌 25장',
+    tip: '16mm F2.8은 α6400 24.2MP에서 14초까지 별이 점으로 찍힙니다! 4.8m(과초점)에 MF 맞추고 α6400 내장 인터벌(간격 16초 × 25매)로 찍어 스태킹하세요.',
+    apply: () => { selectKit('a6400_16'); state.focusDist = 4.85; state.intervalShutterSec = 14.0; state.intervalShots = 30; updateIntervalCalcUI(); updateTimerIdleDisplay(); loadSampleScene('milky_way'); switchTab('meter'); }
+  },
+  {
+    title: '🌕 보름달·상현달 크레이터 초근접 (1.7×)',
+    gear: 'α6400 + 55-210 + 1.7× (357mm)',
     settings: 'M 모드 · F8.0 · 1/250s · ISO 100 · 삼각대+릴리즈',
-    tip: '달은 햇빛을 받아 대낮처럼 밝습니다. 1.7× 장착 후 수동 초점(MF) 확대로 달 테두리에 맞추고 유선 릴리즈로 OSS 끄고 찍으세요!',
-    apply: () => { state.baseFocal = 210; state.tcEnabled = true; selectKit('a5000_55210', true); state.fovTarget = 'moon'; switchTab('dof'); switchSubTab('dof', 'dof-fov', document.querySelectorAll('#tab-dof .sub-tab-btn')[1]); }
+    tip: '1.7× 장착 후 MF 초점 확대로 달 테두리에 칼핀 맞추고 유선 릴리즈(OSS OFF)로 10장 이상 연사 후 합성하면 분화구가 선명합니다.',
+    apply: () => { state.baseFocal = 210; state.tcEnabled = true; selectKit('a6400_55210', true); state.fovTarget = 'moon'; switchTab('dof'); switchSubTab('dof', 'dof-fov', document.querySelectorAll('#tab-dof .sub-tab-btn')[1]); }
   },
   {
-    title: '🌀 오리온 대성운(M42) 무적도의 1초 연사 스태킹',
-    gear: 'a5000 + 55-210 + 1.7× (357mm)',
-    settings: 'M 모드 · F6.3 · 1.0초 · ISO 3200 · 연사 HOLD 300장',
-    tip: '적도의 없이도 1초 연사로 300장 + 다크 20장을 찍어 스태킹하면 붉은 오리온 성운 날개가 선명하게 올라옵니다!',
-    apply: () => { state.baseFocal = 210; state.tcEnabled = true; selectKit('a5000_55210', true); setReleaseMode('hold'); state.holdShutterSec = 1.0; state.holdGoalMin = 5; updateHoldCalcUI(); updateTimerIdleDisplay(); switchTab('release'); }
+    title: '🌀 오리온 대성운(M42) 무적도의 1초 인터벌',
+    gear: 'α6400 + 55-210 + 1.7× (357mm)',
+    settings: 'M 모드 · F6.3 · 1.0초 · ISO 3200 · 인터벌 300장',
+    tip: 'α6400 내장 인터벌 기능(간격 3초 × 300매) + 다크 20장으로 적도의 없이도 붉은 오리온 대성운 날개를 선명히 담을 수 있습니다!',
+    apply: () => { state.baseFocal = 210; state.tcEnabled = true; selectKit('a6400_55210', true); setReleaseMode('interval'); state.intervalShutterSec = 1.0; state.intervalShots = 300; updateIntervalCalcUI(); updateTimerIdleDisplay(); switchTab('release'); }
   },
   {
-    title: '🌌 오도산·보현산 은하수 중심부',
-    gear: 'a5000 + 35mm F1.8',
-    settings: 'M 모드 · F1.8 · 6.5초(NPF) · ISO 3200 · 릴리즈',
-    tip: '500법칙(9초)은 별이 흐릅니다. 6.5초로 20장 이상 찍어 스태킹하고, 다크 프레임 15~20장도 꼭 챙기세요!',
-    apply: () => { selectKit('a5000_35'); loadSampleScene('milky_way'); switchTab('meter'); }
+    title: '☕ 실내 카페 · 아이 · 인물 Eye AF 보케',
+    gear: 'α6400 + 35mm F1.8 (환산 53mm)',
+    settings: 'A 모드 · F1.8 · ISO AUTO(100~3200 · 최소셔터 1/125)',
+    tip: 'α6400의 리얼타임 Eye AF는 반셔터만 누르고 있으면 아이가 뛰어다녀도 눈동자를 끝까지 따라갑니다.',
+    apply: () => { selectKit('a6400_35'); loadSampleScene('indoor_cafe'); switchTab('meter'); }
   },
   {
-    title: '☕ 실내 카페 · 아이 · 인물 감성 보케',
-    gear: 'a5000 + 35mm F1.8',
-    settings: 'A 모드 · F1.8 · 1/125s · ISO AUTO(400~800)',
-    tip: '조리개를 F1.8 끝까지 열면 실내 배경이 깔끔하게 흐려지고 흔들림 없는 셔터속도가 확보됩니다.',
-    apply: () => { selectKit('a5000_35'); loadSampleScene('indoor_cafe'); switchTab('meter'); }
-  },
-  {
-    title: '🚗 와인딩·서킷 주행 차량 패닝샷',
-    gear: 'a5000 + 55-210mm (100~150mm)',
-    settings: 'S 모드 · 1/80s ~ 1/125s · AF-C · 연사',
-    tip: '차량 속도에 맞춰 카메라를 수평으로 따라 돌리며 연사하면 차체는 쨍하고 바퀴·배경에 속도감이 살아납니다.',
-    apply: () => { state.baseFocal = 120; state.tcEnabled = false; selectKit('a5000_55210', true); loadSampleScene('car_panning'); switchTab('meter'); }
+    title: '🚗 와인딩·서킷 주행 차량 패닝/트래킹',
+    gear: 'α6400 + 55-210mm (100~150mm)',
+    settings: 'S 모드 · 1/80s ~ 1/125s · AF-C · 리얼타임 트래킹',
+    tip: '초점영역을 [트래킹: 확장 플렉시블 스팟]으로 두고 차를 따라 돌리면 a5000과 차원이 다른 AF 추적력을 보여줍니다.',
+    apply: () => { state.baseFocal = 120; state.tcEnabled = false; selectKit('a6400_55210', true); loadSampleScene('car_panning'); switchTab('meter'); }
   },
   {
     title: '🎬 오즈모 포켓 4 Pro 시네마틱 주간 촬영',
     gear: '포켓 4 Pro (20mm 광각 / 60mm 망원)',
     settings: 'PRO 수동 · 4K 60p · 1/120s · ISO 50~100 + ND',
-    tip: '180도 셔터 법칙(60p → 1/120s)을 고정하고 밝기에 맞춰 ND16~ND64 필터로 노출을 맞추세요.',
-    apply: () => { selectKit('pocket_20'); switchTab('meter'); }
+    tip: '180도 셔터 법칙(60p → 1/120s) 고정 후 마그네틱 ND16~ND64 필터로 노출을 맞추세요.',
+    apply: () => { state.pocketTele = false; selectKit('pocket_20'); switchTab('meter'); }
   }
 ];
 
@@ -2848,6 +2773,33 @@ function renderPresets() {
   `).join('');
 }
 
+function renderA6400BodyGuide() {
+  const items = [
+    {
+      badge: '1. 리얼타임 트래킹 & Eye AF (인물·아이·차량)',
+      body: '• <b>초점 모드:</b> <code>AF-C</code> &nbsp;• <b>초점 영역:</b> <code>트래킹: 확장 플렉시블 스팟</code><br>• <b>얼굴/눈 우선 AF 설정:</b> <code>AF 시 얼굴/눈 우선: 켬</code> · <code>피사체 인식: 인물(또는 동물)</code><br>→ a5000과 달리 반셔터만 잡고 있으면 피사체가 화면 끝으로 움직여도 초점 박스가 끝까지 따라갑니다.'
+    },
+    {
+      badge: '2. ISO AUTO 최소 셔터 속도 (흔들림 원천 차단)',
+      body: '• <b>메뉴 경로:</b> <code>MENU → 카메라1 → ISO → ISO AUTO 최소 셔터 속도 → FAST(빠르게) 또는 1/125</code><br>→ 실내 카페에서 A모드(F1.8)로 찍을 때 셔터가 1/30초까지 떨어져 아이가 흔들리는 현상을 완벽히 막아줍니다.'
+    },
+    {
+      badge: '3. 별·은하수 촬영 전 필수 변경 3가지',
+      body: '• <b>장노출 NR (노이즈 감소):</b> 반드시 <code>끔</code> (켜면 15초 찍고 15초 대기해서 별이 끊깁니다)<br>• <b>MF 어시스트 / 초점 확대:</b> <code>켬</code> (수동 초점 링 돌릴 때 화면이 자동 확대되어 밝은 별을 가장 작게 맞추기 쉬움)<br>• <b>파일 형식:</b> <code>RAW</code> (비압축/압축 ARW로 찍어야 은하수 색감 보정 관용도가 살아납니다)'
+    },
+    {
+      badge: '4. 렌즈 3종 맞춤 커스텀 버튼 (C1 / C2) 추천',
+      body: '• <b>C1 버튼:</b> <code>초점 확대</code> (별·달 촬영 시 MF 정밀 초점용)<br>• <b>C2 버튼:</b> <code>초점 영역</code> (16mm 풍경 와이드 ↔ 35mm 트래킹 즉시 전환)'
+    }
+  ];
+  document.getElementById('a6400GuideList').innerHTML = items.map(it => `
+    <div style="background:var(--bg-card-alt);border:1px solid var(--border);border-radius:13px;padding:12px;margin-bottom:9px;">
+      <div style="font-size:13px;font-weight:800;color:var(--accent);margin-bottom:5px;">${it.badge}</div>
+      <div style="font-size:12px;color:var(--text-sub);line-height:1.55;">${it.body}</div>
+    </div>
+  `).join('');
+}
+
 function openInstallModal() { document.getElementById('installModal').classList.add('open'); }
 function closeInstallModal() { document.getElementById('installModal').classList.remove('open'); }
 
@@ -2856,7 +2808,7 @@ function updateAllCalculations() {
   updateDofUI();
   drawFovCanvas();
   updateAstroUI();
-  updateHoldCalcUI();
+  updateIntervalCalcUI();
   updateTimerIdleDisplay();
   calcNdFilter();
   renderDynamicFocusStack();
@@ -2864,8 +2816,10 @@ function updateAllCalculations() {
 
 window.addEventListener('DOMContentLoaded', () => {
   document.getElementById('plannerDateInput').value = getTodayKstStr();
+  updateExtraBarsUI();
   renderCalibChecklist();
   renderPresets();
+  renderA6400BodyGuide();
   updateAllCalculations();
   updateMoonPlanner();
   calculateSpotObstacle();
