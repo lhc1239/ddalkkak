@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="딸-깍">
 <meta name="theme-color" content="#0f1311">
-<title>딸-깍 PRO v5.1 — α6400 스마트 노출·색온도·HDR/포커스 합성기</title>
+<title>딸-깍 PRO v5.2 — α6400 스마트 노출·색온도·HDR/포커스 합성기</title>
 <link rel="apple-touch-icon" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'><rect width='180' height='180' rx='40' fill='%23141a16'/><circle cx='90' cy='90' r='56' fill='none' stroke='%23f3b33d' stroke-width='10'/><circle cx='90' cy='90' r='24' fill='%23f3b33d'/><circle cx='128' cy='52' r='8' fill='%234ade80'/></svg>">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <style>
@@ -331,7 +331,7 @@
     <div class="brand-wrap">
       <div class="brand-logo">딸깍</div>
       <div>
-        <div class="brand-title">딸-깍 <span class="brand-badge">PRO v5.1</span></div>
+        <div class="brand-title">딸-깍 <span class="brand-badge">PRO v5.2</span></div>
         <div class="brand-sub">α6400 노출·색온도(K)·HDR/심도 브라케팅 합성</div>
       </div>
     </div>
@@ -404,14 +404,14 @@
 
       <div style="font-size:11px;color:var(--text-sub);margin-top:12px;font-weight:700;">👇 사진 없이 상황별 노출·색온도 테스트</div>
       <div class="sample-scroll">
-        <button class="sample-chip active" onclick="loadSampleScene('milky_way', this)">🌌 16mm 은하수(4000K)</button>
-        <button class="sample-chip" onclick="loadSampleScene('indoor_cafe', this)">☕ 실내 카페/아이(3400K)</button>
-        <button class="sample-chip" onclick="loadSampleScene('day_portrait', this)">🌿 야외 인물(5500K)</button>
-        <button class="sample-chip" onclick="loadSampleScene('golden_sunset', this)">🌅 노을/매직아워(6200K)</button>
-        <button class="sample-chip" onclick="loadSampleScene('day_landscape', this)">⛰️ 16mm 주간 풍경</button>
-        <button class="sample-chip" onclick="loadSampleScene('car_panning', this)">🚗 주행 차량 패닝</button>
-        <button class="sample-chip" onclick="loadSampleScene('night_street', this)">🌃 밤거리 네온 야경</button>
-        <button class="sample-chip" onclick="loadSampleScene('full_moon', this)">🌕 달 분화구(1.7×)</button>
+        <button class="sample-chip active" data-scene="milky_way" onclick="loadSampleScene('milky_way', this)">🌌 16mm 은하수(4000K)</button>
+        <button class="sample-chip" data-scene="indoor_cafe" onclick="loadSampleScene('indoor_cafe', this)">☕ 실내 카페/아이(3400K)</button>
+        <button class="sample-chip" data-scene="day_portrait" onclick="loadSampleScene('day_portrait', this)">🌿 야외 인물(5500K)</button>
+        <button class="sample-chip" data-scene="golden_sunset" onclick="loadSampleScene('golden_sunset', this)">🌅 노을/매직아워(6200K)</button>
+        <button class="sample-chip" data-scene="day_landscape" onclick="loadSampleScene('day_landscape', this)">⛰️ 16mm 주간 풍경</button>
+        <button class="sample-chip" data-scene="car_panning" onclick="loadSampleScene('car_panning', this)">🚗 주행 차량 패닝</button>
+        <button class="sample-chip" data-scene="night_street" onclick="loadSampleScene('night_street', this)">🌃 밤거리 네온 야경</button>
+        <button class="sample-chip" data-scene="full_moon" onclick="loadSampleScene('full_moon', this)">🌕 달 분화구(1.7×)</button>
       </div>
     </div>
 
@@ -660,22 +660,22 @@
           <div id="hdrSliders">
             <div class="ctrl-row" style="margin-top:4px;">
               <div class="ctrl-label-row"><span>암부(그림자) 살리기 강도</span><span id="hdrShadowLbl" style="color:var(--accent);">65%</span></div>
-              <input type="range" id="hdrShadowSlider" min="0" max="100" step="5" value="65" oninput="runBracketingMerge()">
+              <input type="range" id="hdrShadowSlider" min="0" max="100" step="5" value="65" oninput="scheduleMergePreview()" onchange="runBracketingMerge(false)">
             </div>
             <div class="ctrl-row" style="margin-top:4px;">
               <div class="ctrl-label-row"><span>명부(하늘·하이라이트) 복원 강도</span><span id="hdrHighLbl" style="color:var(--accent);">75%</span></div>
-              <input type="range" id="hdrHighSlider" min="0" max="100" step="5" value="75" oninput="runBracketingMerge()">
+              <input type="range" id="hdrHighSlider" min="0" max="100" step="5" value="75" oninput="scheduleMergePreview()" onchange="runBracketingMerge(false)">
             </div>
             <div class="ctrl-row" style="margin-top:4px;">
               <div class="ctrl-label-row"><span>로컬 대비 · 선명도</span><span id="hdrContrastLbl" style="color:var(--accent);">25%</span></div>
-              <input type="range" id="hdrContrastSlider" min="0" max="80" step="5" value="25" oninput="runBracketingMerge()">
+              <input type="range" id="hdrContrastSlider" min="0" max="80" step="5" value="25" oninput="scheduleMergePreview()" onchange="runBracketingMerge(false)">
             </div>
           </div>
 
           <div id="focusSliders" style="display:none;">
             <div class="ctrl-row" style="margin-top:4px;">
-              <div class="ctrl-label-row"><span>선명(초점) 검출 날카로움</span><span id="focusSharpLbl" style="color:var(--accent);">강하게 (3)</span></div>
-              <input type="range" id="focusSharpSlider" min="1" max="5" step="1" value="3" oninput="runBracketingMerge()">
+              <div class="ctrl-label-row"><span>선명(초점) 검출 날카로움</span><span id="focusSharpLbl" style="color:var(--accent);">단계 3</span></div>
+              <input type="range" id="focusSharpSlider" min="1" max="5" step="1" value="3" oninput="scheduleMergePreview()" onchange="runBracketingMerge(false)">
             </div>
           </div>
 
@@ -1125,9 +1125,19 @@
       <li>저장한 파일의 이름을 <b>index.html</b>로 바꿉니다.</li>
       <li>깃허브 저장소(<b>lhc1239/ddalkkak</b>)에서 <b>[Add file] → [Upload files]</b>로 덮어쓰기 후 <b>[Commit changes]</b>를 누릅니다.</li>
       <li>1~2분 뒤 아이폰 <b>Safari</b>에서 <b>lhc1239.github.io/ddalkkak/</b>에 접속 → 하단 <b>공유 [↑] → [홈 화면에 추가]</b>!</li>
-      <li>이미 홈 화면에 추가해 두셨다면 앱을 위로 쓸어 완전히 종료했다가 다시 켜면 v5.1로 자동 갱신됩니다.</li>
+      <li>이미 홈 화면에 추가해 두셨다면 앱을 위로 쓸어 완전히 종료했다가 다시 켜면 v5.2로 자동 갱신됩니다.</li>
     </ol>
     <button class="btn-primary" style="margin-top:8px;" onclick="closeInstallModal()">확인</button>
+  </div>
+</div>
+
+<!-- iOS 사파리 이미지 저장 모달 (공유 미지원 시) -->
+<div class="modal-backdrop" id="saveImgModal" onclick="closeSaveImgModal()">
+  <div class="modal-sheet" style="background:#181e1b;color:#fff;border:1px solid var(--accent);text-align:center;" onclick="event.stopPropagation()">
+    <div style="font-size:15px;font-weight:900;color:var(--accent);margin-bottom:6px;">💾 사진첩 저장 안내</div>
+    <div style="font-size:12px;color:#cbd5e1;margin-bottom:10px;">아래 합성 사진을 <b>꾹 길게 눌러 [사진에 저장]</b>을 선택하세요.</div>
+    <img id="saveImgPreview" style="width:100%;max-height:55vh;object-fit:contain;border-radius:10px;border:1px solid var(--border);" alt="merged">
+    <button class="btn-primary" style="margin-top:10px;" onclick="closeSaveImgModal()">닫기</button>
   </div>
 </div>
 
@@ -1155,7 +1165,7 @@
   </div>
 </nav>
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="" onerror="var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';document.head.appendChild(s);"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="" onerror="var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';s.onload=function(){if(document.getElementById('tab-spot').classList.contains('active'))initOrRefreshMap();};document.head.appendChild(s);"></script>
 <script>
 // ==================== 1. Sony α6400 & 렌즈 데이터베이스 ====================
 const KITS = {
@@ -1285,7 +1295,9 @@ function selectKit(kitKey, keepFocal) {
   if (kitKey !== 'a6400_55210') state.tcEnabled = false;
   state.apIndex = 0;
   state.mp = kit.defaultMp;
+  const maxF = (kitKey === 'a6400_55210') ? 450 : 60;
   if (state.focusDist < kit.minFocus) state.focusDist = kit.minFocus;
+  if (state.focusDist > maxF) state.focusDist = maxF;
 
   document.querySelectorAll('.kit-pill').forEach(btn => btn.classList.toggle('active', btn.dataset.kit === kitKey));
   document.getElementById('activeSensorBadge').textContent = kit.sensorName;
@@ -1318,6 +1330,11 @@ function updateExtraBarsUI() {
   pSub.innerHTML = state.pocketTele
     ? `<b style="color:var(--accent);">60mm 망원(3×) 활성</b> · F2.8 · 인물·클로즈업 압축 화각`
     : `현재 20mm 광각(1×) · F2.0 — 터치 시 60mm 망원(F2.8) 전환`;
+  if (state.kitKey === 'pocket_20') {
+    document.getElementById('activeSensorBadge').textContent = state.pocketTele
+      ? '1인치 센서 · 환산 60mm F2.8'
+      : '1인치 센서 · 환산 20mm F2.0';
+  }
 
   const bar = document.getElementById('tcToggleBar');
   const sub = document.getElementById('tcStatusSub');
@@ -1365,10 +1382,9 @@ const SAMPLE_SCENES = {
 };
 
 function loadSampleScene(key, chipEl) {
-  if (chipEl) {
-    document.querySelectorAll('#tab-meter .sample-chip[onclick*="loadSampleScene"]').forEach(c => c.classList.remove('active'));
-    chipEl.classList.add('active');
-  }
+  document.querySelectorAll('#tab-meter .sample-chip[data-scene]').forEach(c => {
+    c.classList.toggle('active', chipEl ? (c === chipEl) : (c.dataset.scene === key));
+  });
   const s = SAMPLE_SCENES[key];
   state.ev = s.ev;
   state.sceneTitle = s.title;
@@ -1467,6 +1483,8 @@ function parseExifFromArrayBuffer(buffer) {
       const marker = view.getUint16(offset, false);
       offset += 2;
       if (marker === 0xFFDA || marker === 0xFFD9) break;
+      if (marker === 0xFF01 || (marker >= 0xFFD0 && marker <= 0xFFD8)) continue;
+      if (offset + 2 > length) break;
       const segLen = view.getUint16(offset, false);
       if (segLen < 2 || offset + segLen > length) break;
       if (marker === 0xFFE1 && segLen > 10 && view.getUint32(offset + 2, false) === 0x45786966) {
@@ -1526,8 +1544,12 @@ function handlePhotoUpload(e) {
     state.lastBlobUrl = URL.createObjectURL(file);
 
     const img = document.getElementById('photoPreview');
+    img.onerror = function() {
+      document.getElementById('previewWrap').style.display = 'none';
+      alert('이 파일 형식은 브라우저에서 바로 분석할 수 없습니다. (ARW 원본 대신 아이폰 사진이나 JPG/PNG를 선택해 주세요)');
+    };
     img.onload = function() {
-      let avgLum = 110, avgR = 128, avgG = 128, avgB = 128;
+      let avgLum = 110, avgR = 128, avgG = 128, avgB = 128, validPx = 0;
       try {
         const cvs = document.createElement('canvas');
         cvs.width = 64; cvs.height = 64;
@@ -1535,23 +1557,28 @@ function handlePhotoUpload(e) {
         ctx.drawImage(img, 0, 0, 64, 64);
         const data = ctx.getImageData(0, 0, 64, 64).data;
         let lumSum = 0, rSum = 0, gSum = 0, bSum = 0;
-        for (let i = 0; i < data.length; i += 4) {
-          rSum += data[i]; gSum += data[i+1]; bSum += data[i+2];
-          lumSum += 0.299 * data[i] + 0.587 * data[i+1] + 0.114 * data[i+2];
-        }
+        let allR = 0, allG = 0, allB = 0;
         const pxCount = 64 * 64;
+        for (let i = 0; i < data.length; i += 4) {
+          const r = data[i], g = data[i+1], b = data[i+2];
+          const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+          lumSum += lum; allR += r; allG += g; allB += b;
+          // Exclude crushed blacks (<18) & clipped highlights (>245) for cleaner illuminant estimation
+          if (lum >= 18 && lum <= 245 && r < 250 && g < 250 && b < 250) {
+            rSum += r; gSum += g; bSum += b; validPx++;
+          }
+        }
         avgLum = lumSum / pxCount;
-        avgR = Math.max(1, rSum / pxCount);
-        avgG = Math.max(1, gSum / pxCount);
-        avgB = Math.max(1, bSum / pxCount);
+        if (validPx >= 64) {
+          avgR = Math.max(1, rSum / validPx);
+          avgG = Math.max(1, gSum / validPx);
+          avgB = Math.max(1, bSum / validPx);
+        } else {
+          avgR = Math.max(1, allR / pxCount);
+          avgG = Math.max(1, allG / pxCount);
+          avgB = Math.max(1, allB / pxCount);
+        }
       } catch (err) {}
-
-      // Estimate color temperature & green/magenta shift from sample pixels
-      const rbRatio = Math.log2(avgR / avgB);
-      let estK = 5500 * Math.pow(2, -rbRatio * 0.85);
-      state.detectedKelvin = Math.max(2600, Math.min(8800, Math.round(estK / 100) * 100));
-      const gmRatio = Math.log2(avgG / Math.sqrt(avgR * avgB));
-      state.tintGm = Math.max(-4, Math.min(4, Math.round(-gmRatio * 12)));
 
       if (exif && exif.exp > 0 && exif.iso > 0) {
         const f = exif.fnum || 1.78;
@@ -1567,6 +1594,18 @@ function handlePhotoUpload(e) {
         const iLbl = state.ev > 10 ? 100 : state.ev > 5 ? 400 : 1600;
         document.getElementById('exifShutterIso').textContent = `${sLbl} · ${iLbl}`;
         state.sceneTitle = '사진 밝기·색온도 분석 완료';
+      }
+
+      // Estimate color temperature & green/magenta shift (guard pitch-black night sky scenes)
+      if (state.ev <= 0 && validPx < 120) {
+        state.detectedKelvin = 4000;
+        state.tintGm = -1;
+      } else {
+        const rbRatio = Math.log2(avgR / avgB);
+        let estK = 5500 * Math.pow(2, -rbRatio * 0.85);
+        state.detectedKelvin = Math.max(2600, Math.min(8800, Math.round(estK / 100) * 100));
+        const gmRatio = Math.log2(avgG / Math.sqrt(avgR * avgB));
+        state.tintGm = Math.max(-4, Math.min(4, Math.round(-gmRatio * 12)));
       }
       document.getElementById('exifEv').innerHTML = state.ev.toFixed(1) + '<span class="metric-unit"> EV</span>';
       document.getElementById('evRange').value = state.ev;
@@ -1932,6 +1971,20 @@ function drawFovCanvas() {
 // ==================== 4. 브라케팅 HDR 노출 합성 & 포커스 심도 합성 스튜디오 ====================
 let mergedFullCanvas = document.createElement('canvas');
 let refFirstCanvas = document.createElement('canvas');
+let mergeDebounceTimer = null;
+
+function renderMergeThumbs() {
+  const wrap = document.getElementById('mergeThumbsWrap');
+  const loaded = state.mergeImages;
+  if (!loaded.length) { wrap.style.display = 'none'; return; }
+  wrap.style.display = 'flex';
+  wrap.innerHTML = loaded.map((item, idx) => {
+    const tag = state.mergeMode === 'hdr'
+      ? (idx === 0 ? '암부(-EV)' : idx === loaded.length - 1 ? '명부(+EV)' : `중간 #${idx+1}`)
+      : `초점 #${idx+1}`;
+    return `<div class="thumb-card"><img src="${item.url}" alt="brk"><div class="thumb-tag">${tag}</div></div>`;
+  }).join('');
+}
 
 function setMergeMode(mode) {
   state.mergeMode = mode;
@@ -1942,7 +1995,12 @@ function setMergeMode(mode) {
   document.getElementById('hdrSliders').style.display = mode === 'hdr' ? 'block' : 'none';
   document.getElementById('focusSliders').style.display = mode === 'focus' ? 'block' : 'none';
   updateMergeGuideText();
-  if (state.mergeImages.length >= 2) runBracketingMerge();
+  if (state.mergeImages.length >= 2) {
+    if (mode === 'hdr') state.mergeImages.sort((a, b) => a.lum - b.lum);
+    else state.mergeImages.sort((a, b) => a.origIdx - b.origIdx);
+    renderMergeThumbs();
+    runBracketingMerge(false);
+  }
 }
 
 function updateMergeGuideText() {
@@ -1950,11 +2008,11 @@ function updateMergeGuideText() {
   if (state.mergeMode === 'hdr') {
     box.innerHTML = `<b>🌗 α6400 셔터 브라케팅(HDR) 촬영법:</b><br>
     1. 드라이브 모드에서 <b>[지속 브라케팅: 1.0EV 3매]</b> 또는 <b>[2.0EV 3매]</b> 선택 (삼각대 고정 권장)<br>
-    2. 어두운 컷(하늘 디테일)·적정 컷·밝은 컷(그림자 디테일) 3~5장을 함께 선택하면 <b>가중 노출 융합(Exposure Fusion)</b>으로 암부와 명부를 동시에 살립니다!`;
+    2. 어두운 컷(하늘 디테일)·적정 컷·밝은 컷(그림자 디테일) 2~7장을 선택하면 <b>가중 노출 융합(Exposure Fusion)</b>으로 암부와 명부를 동시에 살립니다!`;
   } else {
     box.innerHTML = `<b>🔬 포커스 브라케팅(심도 합성) 촬영법:</b><br>
-    1. 삼각대 고정 + 조리개 <b>F5.6~F8</b> 고정 후, 앞쪽 피사체부터 뒤쪽 배경까지 초점 링을 조금씩 돌리며 3~7장 촬영<br>
-    2. 선택하면 각 픽셀의 <b>국소 라플라시안 선명도(에지 대비)</b>가 가장 높은 컷만 골라 앞뒤 전체가 쨍한 1장으로 합성합니다!`;
+    1. 삼각대 고정 + 조리개 <b>F5.6~F8</b> 고정 후, 앞쪽 피사체부터 뒤쪽 배경까지 초점 링을 조금씩 돌리며 2~7장 촬영<br>
+    2. 선택하면 <b>3×3 국소 라플라시안 선명도</b>가 가장 높은 컷만 골라 노이즈 없이 앞뒤 전체가 쨍한 1장으로 합성합니다!`;
   }
 }
 
@@ -1970,11 +2028,10 @@ function handleMergeFilesSelect(e) {
   wrap.style.display = 'flex';
   wrap.innerHTML = `<div style="font-size:12px;color:var(--accent);padding:12px;">⏳ ${files.length}장 이미지 로딩 및 분석 중...</div>`;
 
-  Promise.all(files.map(file => new Promise((resolve) => {
+  Promise.all(files.map((file, origIdx) => new Promise((resolve) => {
     const url = URL.createObjectURL(file);
     const img = new Image();
     img.onload = () => {
-      // Compute mean luminance so we can sort/label bracketed frames
       const c = document.createElement('canvas');
       c.width = 32; c.height = 32;
       const cx = c.getContext('2d');
@@ -1982,30 +2039,39 @@ function handleMergeFilesSelect(e) {
       const d = cx.getImageData(0, 0, 32, 32).data;
       let lum = 0;
       for (let i = 0; i < d.length; i += 4) lum += 0.299*d[i] + 0.587*d[i+1] + 0.114*d[i+2];
-      resolve({ img, url, lum: lum / 1024, name: file.name });
+      resolve({ ok: true, img, url, lum: lum / 1024, name: file.name, origIdx });
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      resolve({ ok: false, name: file.name });
     };
     img.src = url;
-  }))).then(loaded => {
-    // Clean old blob URLs
-    state.mergeImages.forEach(item => URL.revokeObjectURL(item.url));
-    if (state.mergeMode === 'hdr') {
-      loaded.sort((a, b) => a.lum - b.lum); // Sort dark -> bright
+  }))).then(results => {
+    const loaded = results.filter(r => r.ok);
+    if (loaded.length < 2) {
+      wrap.innerHTML = `<div style="font-size:12px;color:var(--danger);padding:10px;">⚠️ 읽을 수 있는 이미지가 2장 미만입니다. (ARW 원본 대신 JPG/PNG를 선택해 주세요)</div>`;
+      return;
     }
+    state.mergeImages.forEach(item => URL.revokeObjectURL(item.url));
+    if (state.mergeMode === 'hdr') loaded.sort((a, b) => a.lum - b.lum);
     state.mergeImages = loaded;
 
-    wrap.innerHTML = loaded.map((item, idx) => {
-      const tag = state.mergeMode === 'hdr'
-        ? (idx === 0 ? '암부(-EV)' : idx === loaded.length - 1 ? '명부(+EV)' : `중간 #${idx+1}`)
-        : `초점 #${idx+1}`;
-      return `<div class="thumb-card"><img src="${item.url}" alt="brk"><div class="thumb-tag">${tag}</div></div>`;
-    }).join('');
-
+    renderMergeThumbs();
     document.getElementById('mergeControlsWrap').style.display = 'block';
-    runBracketingMerge();
+    runBracketingMerge(false);
   });
 }
 
-function runBracketingMerge() {
+function scheduleMergePreview() {
+  document.getElementById('hdrShadowLbl').textContent = document.getElementById('hdrShadowSlider').value + '%';
+  document.getElementById('hdrHighLbl').textContent = document.getElementById('hdrHighSlider').value + '%';
+  document.getElementById('hdrContrastLbl').textContent = document.getElementById('hdrContrastSlider').value + '%';
+  document.getElementById('focusSharpLbl').textContent = `단계 ${document.getElementById('focusSharpSlider').value}`;
+  if (mergeDebounceTimer) clearTimeout(mergeDebounceTimer);
+  mergeDebounceTimer = setTimeout(() => runBracketingMerge(true), 70);
+}
+
+function runBracketingMerge(fastPreview) {
   const imgs = state.mergeImages;
   if (imgs.length < 2) return;
 
@@ -2019,12 +2085,11 @@ function runBracketingMerge() {
   document.getElementById('hdrContrastLbl').textContent = Math.round(contrastAmt * 100) + '%';
   document.getElementById('focusSharpLbl').textContent = `단계 ${focusSharp}`;
 
-  // Process at high mobile-safe resolution (max 1400px wide for fast iPhone Safari execution)
   const baseImg = imgs[Math.floor(imgs.length / 2)].img;
-  const maxW = 1400;
+  const maxW = fastPreview ? 680 : 1500;
   const scale = Math.min(1, maxW / baseImg.naturalWidth);
-  const W = Math.round(baseImg.naturalWidth * scale);
-  const H = Math.round(baseImg.naturalHeight * scale);
+  const W = Math.max(16, Math.round(baseImg.naturalWidth * scale));
+  const H = Math.max(16, Math.round(baseImg.naturalHeight * scale));
   state.mergeW = W; state.mergeH = H;
 
   mergedFullCanvas.width = W; mergedFullCanvas.height = H;
@@ -2038,7 +2103,6 @@ function runBracketingMerge() {
     return cx.getImageData(0, 0, W, H).data;
   });
 
-  // Store middle (or first) frame as reference for before/after wipe
   const refCtx = refFirstCanvas.getContext('2d');
   refCtx.drawImage(imgs[Math.floor(imgs.length / 2)].img, 0, 0, W, H);
 
@@ -2049,59 +2113,60 @@ function runBracketingMerge() {
   const totalPx = W * H;
 
   if (state.mergeMode === 'hdr') {
-    // Mertens-inspired Well-Exposedness Exposure Fusion
-    // Prefer pixels near mid-gray (0.5), modulated by shadowBoost (favors brighter frames in dark areas) & highRecover (favors darker frames in bright areas)
-    const sigma = 0.24;
+    const sigma = 0.22;
     const twoSigmaSq = 2 * sigma * sigma;
-    const targetShift = (shadowBoost - highRecover) * 0.14;
+    const midIdx = Math.floor(N / 2);
+    const midFrame = frames[midIdx];
 
     for (let p = 0; p < totalPx; p++) {
       const idx = p * 4;
+      // Use middle exposure frame luminance to detect whether pixel is truly in shadows or highlights
+      const refLum = (0.299 * midFrame[idx] + 0.587 * midFrame[idx+1] + 0.114 * midFrame[idx+2]) / 255;
       let wSum = 0, rAcc = 0, gAcc = 0, bAcc = 0;
 
       for (let f = 0; f < N; f++) {
         const d = frames[f];
         const r = d[idx] / 255, g = d[idx+1] / 255, b = d[idx+2] / 255;
         const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+        const maxC = Math.max(r, g, b), minC = Math.min(r, g, b);
+        const sat = (maxC - minC) * 0.45 + 0.55;
 
-        // Penalize clipped shadows & blown highlights strongly
-        const target = 0.50 - targetShift;
-        const diff = lum - target;
-        let w = Math.exp(-(diff * diff) / twoSigmaSq) + 0.002;
+        // Well-exposedness Gaussian centered at 0.50
+        const diff = lum - 0.50;
+        let w = Math.exp(-(diff * diff) / twoSigmaSq) * sat + 0.001;
 
-        // Extra boost for dark frames when recovering highlights, and bright frames when lifting shadows
-        const normRank = N > 1 ? (f / (N - 1)) : 0.5; // 0 = darkest frame, 1 = brightest frame
-        if (lum > 0.78) w *= (1 + highRecover * 2.5 * (1 - normRank));
-        if (lum < 0.25) w *= (1 + shadowBoost * 2.5 * normRank);
+        // Strongly suppress clipped highlights & crushed shadows inside each frame
+        if (lum > 0.94) w *= 0.08;
+        if (lum < 0.05) w *= 0.12;
+
+        // Slider steering based on reference luminance:
+        // In bright areas (refLum > 0.65), highRecover boosts darker frames (low normRank)
+        // In dark areas (refLum < 0.35), shadowBoost boosts brighter frames (high normRank)
+        const normRank = N > 1 ? (f / (N - 1)) : 0.5;
+        if (refLum > 0.62) w *= (1 + highRecover * 3.5 * (1 - normRank));
+        if (refLum < 0.38) w *= (1 + shadowBoost * 3.5 * normRank);
 
         wSum += w;
-        rAcc += r * w;
-        gAcc += g * w;
-        bAcc += b * w;
+        rAcc += r * w; gAcc += g * w; bAcc += b * w;
       }
 
-      let rf = rAcc / wSum;
-      let gf = gAcc / wSum;
-      let bf = bAcc / wSum;
-
-      // Subtle S-curve contrast enhancement
+      let rf = rAcc / wSum, gf = gAcc / wSum, bf = bAcc / wSum;
       if (contrastAmt > 0) {
-        const k = 1 + contrastAmt * 1.1;
+        const k = 1 + contrastAmt * 0.95;
         rf = 0.5 + (rf - 0.5) * k;
         gf = 0.5 + (gf - 0.5) * k;
         bf = 0.5 + (bf - 0.5) * k;
       }
-
       out[idx]   = Math.max(0, Math.min(255, Math.round(rf * 255)));
       out[idx+1] = Math.max(0, Math.min(255, Math.round(gf * 255)));
       out[idx+2] = Math.max(0, Math.min(255, Math.round(bf * 255)));
       out[idx+3] = 255;
     }
-    document.getElementById('mergeStatusText').textContent = `✅ ${N}매 HDR 노출 융합 완료 (${W}×${H})`;
+    document.getElementById('mergeStatusText').textContent = `✅ ${N}매 HDR 합성 (${W}×${H})`;
   } else {
-    // Focus Stacking: Local Gradient / Laplacian Sharpness Selection per pixel
-    const sharpMaps = frames.map(d => {
-      const sMap = new Float32Array(totalPx);
+    // Focus Stacking with 3x3 smoothed Laplacian energy map (eliminates noise speckles!)
+    const rawMaps = frames.map(d => {
+      const m = new Float32Array(totalPx);
       for (let y = 1; y < H - 1; y++) {
         const row = y * W;
         for (let x = 1; x < W - 1; x++) {
@@ -2112,30 +2177,38 @@ function runBracketingMerge() {
           const r = d[i+4] + d[i+5] + d[i+6];
           const u = d[(p-W)*4] + d[(p-W)*4+1] + d[(p-W)*4+2];
           const dn = d[(p+W)*4] + d[(p+W)*4+1] + d[(p+W)*4+2];
-          const lap = Math.abs(4 * c - l - r - u - dn);
-          sMap[p] = Math.pow(lap + 1, focusSharp * 0.65);
+          m[p] = Math.abs(4 * c - l - r - u - dn);
         }
       }
-      return sMap;
+      // 3x3 local neighborhood sum to smooth out single-pixel ISO noise
+      const smooth = new Float32Array(totalPx);
+      const power = focusSharp * 0.7;
+      for (let y = 1; y < H - 1; y++) {
+        const row = y * W;
+        for (let x = 1; x < W - 1; x++) {
+          const p = row + x;
+          const e = m[p-W-1] + m[p-W] + m[p-W+1] + m[p-1] + m[p] + m[p+1] + m[p+W-1] + m[p+W] + m[p+W+1];
+          smooth[p] = Math.pow(e / 9 + 1, power);
+        }
+      }
+      return smooth;
     });
 
     for (let p = 0; p < totalPx; p++) {
       const idx = p * 4;
       let wSum = 0, rAcc = 0, gAcc = 0, bAcc = 0;
       for (let f = 0; f < N; f++) {
-        const w = sharpMaps[f][p] + 0.01;
+        const w = rawMaps[f][p] + 0.01;
         const d = frames[f];
         wSum += w;
-        rAcc += d[idx] * w;
-        gAcc += d[idx+1] * w;
-        bAcc += d[idx+2] * w;
+        rAcc += d[idx] * w; gAcc += d[idx+1] * w; bAcc += d[idx+2] * w;
       }
       out[idx]   = Math.round(rAcc / wSum);
       out[idx+1] = Math.round(gAcc / wSum);
       out[idx+2] = Math.round(bAcc / wSum);
       out[idx+3] = 255;
     }
-    document.getElementById('mergeStatusText').textContent = `✅ ${N}매 초점 심도 합성 완료 (${W}×${H})`;
+    document.getElementById('mergeStatusText').textContent = `✅ ${N}매 초점 심도 합성 (${W}×${H})`;
   }
 
   outCtx.putImageData(outImgData, 0, 0);
@@ -2151,30 +2224,46 @@ function redrawSplitPreview() {
   const splitPct = parseInt(document.getElementById('mergeSplitSlider').value, 10) / 100;
   const splitX = Math.round(W * splitPct);
 
-  // Right side: Merged Result
   ctx.drawImage(mergedFullCanvas, 0, 0);
-  // Left side: Original single frame
-  if (splitX > 0) {
-    ctx.drawImage(refFirstCanvas, 0, 0, splitX, H, 0, 0, splitX, H);
-  }
-  // Divider line
+  if (splitX > 0) ctx.drawImage(refFirstCanvas, 0, 0, splitX, H, 0, 0, splitX, H);
   ctx.strokeStyle = '#f3b33d';
   ctx.lineWidth = Math.max(2, Math.round(W / 320));
   ctx.beginPath(); ctx.moveTo(splitX, 0); ctx.lineTo(splitX, H); ctx.stroke();
 }
 
+function closeSaveImgModal() { document.getElementById('saveImgModal').classList.remove('open'); }
+
 function downloadMergedImage() {
   if (state.mergeImages.length < 2) return;
-  mergedFullCanvas.toBlob((blob) => {
+  // Ensure full resolution before saving if last render was fastPreview
+  if (state.mergeW < 1000 && state.mergeImages[0].img.naturalWidth > 1000) {
+    runBracketingMerge(false);
+  }
+  const fname = `ddalkkak_${state.mergeMode}_${Date.now()}.jpg`;
+  mergedFullCanvas.toBlob(async (blob) => {
     if (!blob) return;
+    // Prefer iOS Native Share Sheet so iPhone Safari / PWA users can tap "이미지 저장" straight to Photos!
+    try {
+      const file = new File([blob], fname, { type: 'image/jpeg' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], title: '딸-깍 합성 사진' });
+        return;
+      }
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+    }
+    // Desktop / fallback download + iOS long-press modal if standalone PWA
+    const isStandalone = window.navigator.standalone === true;
     const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `ddalkkak_${state.mergeMode}_${Date.now()}.jpg`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    setTimeout(() => URL.revokeObjectURL(url), 3000);
+    if (isStandalone) {
+      document.getElementById('saveImgPreview').src = url;
+      document.getElementById('saveImgModal').classList.add('open');
+    } else {
+      const a = document.createElement('a');
+      a.href = url; a.download = fname;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+    }
   }, 'image/jpeg', 0.94);
 }
 
@@ -2398,28 +2487,38 @@ function renderDynamicFocusStack() {
   const effF = getEffectiveFocal();
   const N = getCurrentAperture();
   const startSlider = document.getElementById('stackStartSlider');
+  startSlider.min = kit.minFocus.toFixed(2);
   let startM = Math.max(kit.minFocus, parseFloat(startSlider.value));
+  if (parseFloat(startSlider.value) < kit.minFocus) startSlider.value = startM.toFixed(2);
   document.getElementById('stackStartLbl').textContent = startM.toFixed(2) + ' m';
 
   const cuts = [];
   let cur = startM;
-  for (let i = 0; i < 8; i++) {
+  let reachedInf = false;
+  for (let i = 0; i < 10; i++) {
     const d = computeDof(effF, N, cur, kit.coc);
     cuts.push({ dist: cur, near: d.near_m, far: d.far_m });
-    if (d.far_m === Infinity || cur >= d.H_m) break;
-    cur = Math.round((cur + (d.far_m - cur) * 1.45) * 100) / 100;
-    if (cur > 80) break;
+    if (d.far_m === Infinity || cur >= d.H_m) { reachedInf = true; break; }
+    // Advance accurately without rounding stall (preserve mm precision for telephoto closeups!)
+    const step = Math.max(0.005, (d.far_m - cur) * 1.45);
+    cur = cur + step;
+    if (cur > 200) break;
   }
-  document.getElementById('focusStackTitle').textContent = `총 ${cuts.length}컷으로 무한대까지 칼핀 (${Math.round(effF)}mm · f/${N})`;
+  const lastFar = cuts[cuts.length - 1].far;
+  document.getElementById('focusStackTitle').textContent = reachedInf
+    ? `총 ${cuts.length}컷으로 무한대(∞)까지 칼핀 (${Math.round(effF)}mm · f/${N})`
+    : `10컷 기준 ${lastFar.toFixed(2)}m까지 커버 (${Math.round(effF)}mm · f/${N} — 조리개를 F8로 조이면 컷수가 줄어듭니다)`;
+
   document.getElementById('stackListWrap').innerHTML = cuts.map((c, idx) => {
     const checked = !!state.stackChecks[idx];
-    const distTxt = c.dist >= 10 ? c.dist.toFixed(1) + ' m' : c.dist.toFixed(2) + ' m';
-    const farTxt = c.far === Infinity ? '∞' : c.far.toFixed(2) + ' m';
+    const distTxt = c.dist >= 10 ? c.dist.toFixed(1) + ' m' : (c.dist < 1.5 && effF >= 100 ? c.dist.toFixed(3) + ' m' : c.dist.toFixed(2) + ' m');
+    const nearTxt = c.near < 1.5 && effF >= 100 ? c.near.toFixed(3) : c.near.toFixed(2);
+    const farTxt = c.far === Infinity ? '∞' : (c.far < 1.5 && effF >= 100 ? c.far.toFixed(3) + ' m' : c.far.toFixed(2) + ' m');
     return `
       <div class="stack-item ${checked ? 'checked' : ''}" onclick="toggleStackCut(${idx})">
         <div class="stack-check">${checked ? '✓' : ''}</div>
         <div>
-          <div style="font-size:11px;color:var(--text-sub);">${idx+1}번째 컷 · 선명구간 ${c.near.toFixed(2)}m ~ ${farTxt}</div>
+          <div style="font-size:11px;color:var(--text-sub);">${idx+1}번째 컷 · 선명구간 ${nearTxt}m ~ ${farTxt}</div>
           <div style="font-size:16px;font-weight:900;color:#fff;margin-top:2px;">초점 ${distTxt}</div>
         </div>
       </div>`;
@@ -2567,8 +2666,10 @@ function updateMoonPlanner() {
   const phaseName = getMoonPhaseKorean(ms.illum, ms.waxing);
   document.getElementById('moonPhaseNameBig').textContent = `${phaseName} (${ms.illum}%)`;
   document.getElementById('moonAgeText').textContent = `월령 ${ms.age.toFixed(1)}일 · 월출 ${info.riseStr} / 월몰 ${info.setStr}`;
+  const isToday = (dateStr === getTodayKstStr());
+  const posSnap = isToday ? nowSnap : getAstroSnapshot(parseLocalKstDate(dateStr, 22, 0), state.lat, state.lon);
   document.getElementById('moonNowPosText').textContent =
-    `지금 실시간 달 위치: ${azToKoreanDir(nowSnap.moonH.az)} (${Math.round(nowSnap.moonH.az)}°) · 고도 ${nowSnap.moonH.alt.toFixed(1)}° ${nowSnap.moonH.alt > 0 ? '(하늘 위)' : '(지평선 아래)'}`;
+    `${isToday ? '지금 실시간' : '선택일 22:00'} 달 위치: ${azToKoreanDir(posSnap.moonH.az)} (${Math.round(posSnap.moonH.az)}°) · 고도 ${posSnap.moonH.alt.toFixed(1)}° ${posSnap.moonH.alt > 0 ? '(하늘 위)' : '(지평선 아래)'}`;
 
   document.getElementById('starScoreVal').textContent = info.starScore + '점';
   document.getElementById('starScoreVal').style.color = info.starScore >= 75 ? 'var(--green)' : info.starScore >= 45 ? 'var(--accent)' : 'var(--danger)';
@@ -2586,7 +2687,9 @@ function updateMoonPlanner() {
     const hrs = (info.darkMoonlessMins / 60).toFixed(1);
     document.getElementById('goldenActionTitle').textContent = '🌙 달 피하기 타임: 달 없는 구간 노리기';
     document.getElementById('goldenTimeHours').textContent = `${info.moonlessStart} ~ ${info.moonlessEnd} (약 ${hrs}시간)`;
-    document.getElementById('goldenTimeTip').textContent = `달이 떠 있을 때는 55-210mm + 1.7×로 달 분화구를 찍고, ${info.moonlessStart} 이후 달빛이 사라지면 별 촬영으로 넘어가세요.`;
+    document.getElementById('goldenTimeTip').textContent = ms.waxing
+      ? `초저녁 달이 떠 있을 때는 55-210mm + 1.7×로 달 분화구를 찍고, ${info.moonlessStart} 이후 달이 지면 별 촬영으로 넘어가세요.`
+      : `기우는 달이라 ${info.moonlessEnd}에 달이 뜨기 전인 초저녁(${info.moonlessStart}~${info.moonlessEnd})이 달 없는 암흑입니다! 일찍 별부터 찍고 달 뜬 뒤 달 촬영으로 전환하세요.`;
   } else {
     document.getElementById('goldenActionTitle').textContent = '🌕 밤새 달빛이 밝음 — [달 분화구 초근접] 추천!';
     document.getElementById('goldenTimeHours').textContent = `20:00 ~ 03:00 (달 촬영 최적 · 55-210 + 1.7×)`;
@@ -2782,6 +2885,7 @@ function initOrRefreshMap() {
     return;
   }
   if (!lpMap) {
+    document.getElementById('lpMap').innerHTML = '';
     lpMap = L.map('lpMap', { zoomControl: true, attributionControl: false }).setView([35.85, 128.45], 8);
     osmLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 17 });
     darkLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', { maxZoom: 17 });
@@ -2945,7 +3049,7 @@ const PRESETS_DATA = [
     gear: 'α6400 + 55-210 + 1.7× (357mm)',
     settings: 'M · F8.0 · 1/250s · ISO 100 · WB 4800K',
     tip: '1.7× 장착 후 MF 초점 확대로 달 테두리에 칼핀 맞추고 유선 릴리즈(OSS OFF)로 촬영하세요.',
-    apply: () => { state.baseFocal = 210; state.tcEnabled = true; selectKit('a6400_55210', true); state.fovTarget = 'moon'; switchTab('dof'); switchSubTab('dof', 'dof-fov', document.querySelectorAll('#tab-dof .sub-tab-btn')[1]); }
+    apply: () => { state.baseFocal = 210; state.tcEnabled = true; selectKit('a6400_55210', true); selectFovTarget('moon', document.querySelector('#dof-fov .sample-chip[data-target="moon"]')); switchTab('dof'); switchSubTab('dof', 'dof-fov', document.querySelectorAll('#tab-dof .sub-tab-btn')[1]); }
   },
   {
     title: '☕ 실내 카페 · 아이 · 인물 Eye AF 보케',
