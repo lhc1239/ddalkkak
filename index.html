@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="딸-깍">
 <meta name="theme-color" content="#0f1311">
-<title>딸-깍 PRO v5.3 — α6400 스마트 노출·색온도·HDR/포커스 합성기</title>
+<title>딸-깍 PRO v5.4 — α6400 스마트 노출·색온도·HDR/포커스 합성기</title>
 <link rel="apple-touch-icon" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'><rect width='180' height='180' rx='40' fill='%23141a16'/><circle cx='90' cy='90' r='56' fill='none' stroke='%23f3b33d' stroke-width='10'/><circle cx='90' cy='90' r='24' fill='%23f3b33d'/><circle cx='128' cy='52' r='8' fill='%234ade80'/></svg>">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <style>
@@ -29,6 +29,44 @@
     --danger: #f87171;
     --sat: env(safe-area-inset-top, 14px);
     --sab: env(safe-area-inset-bottom, 14px);
+  }
+  /* Astronomy Red Night Vision Mode */
+  body.red-mode {
+    --bg-main: #060000;
+    --bg-card: #120303;
+    --bg-card-alt: #1b0505;
+    --bg-forest: #1e0505;
+    --accent: #ef4444;
+    --accent-soft: rgba(239, 68, 68, 0.2);
+    --green: #f87171;
+    --blue: #dc2626;
+    --text-main: #fca5a5;
+    --text-sub: #b94a4a;
+    --border: rgba(239, 68, 68, 0.22);
+  }
+  body.red-mode img, body.red-mode canvas, body.red-mode #lpMap {
+    filter: sepia(100%) hue-rotate(-50deg) saturate(280%) brightness(0.72);
+  }
+  body.red-mode .brand-title, body.red-mode .callout-title, body.red-mode .metric-val { color: #fca5a5 !important; }
+  body.red-mode .btn-primary, body.red-mode .kit-pill.active, body.red-mode .nav-tab.active, body.red-mode .sub-tab-btn.active {
+    background: #b91c1c !important; color: #ffe4e6 !important;
+  }
+  .hist-box {
+    display: none; margin-top: 8px;
+    background: rgba(0,0,0,0.38); border: 1px solid var(--border);
+    border-radius: 12px; padding: 8px 10px;
+  }
+  .hist-box canvas { width: 100%; height: 64px; display: block; border-radius: 6px; }
+  .sun-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-top: 8px; }
+  .sun-pill {
+    background: rgba(0,0,0,0.3); border: 1px solid var(--border);
+    border-radius: 10px; padding: 7px 9px;
+    display: flex; justify-content: space-between; align-items: center; font-size: 11px;
+  }
+  .meteor-banner {
+    background: linear-gradient(135deg, rgba(192,132,252,0.16), rgba(96,165,250,0.12));
+    border: 1px solid rgba(192,132,252,0.4); border-radius: 12px;
+    padding: 9px 11px; margin-top: 10px; font-size: 11.5px; line-height: 1.45;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
@@ -331,11 +369,14 @@
     <div class="brand-wrap">
       <div class="brand-logo">딸깍</div>
       <div>
-        <div class="brand-title">딸-깍 <span class="brand-badge">PRO v5.3</span></div>
+        <div class="brand-title">딸-깍 <span class="brand-badge">PRO v5.4</span></div>
         <div class="brand-sub">α6400 노출·색온도(K)·HDR/심도 브라케팅 합성</div>
       </div>
     </div>
-    <button class="btn-secondary" style="padding:7px 10px;font-size:11px;" onclick="openInstallModal()">📲 설치법</button>
+    <div style="display:flex;gap:5px;align-items:center;">
+      <button id="redModeBtn" class="btn-secondary" style="padding:7px 9px;font-size:11px;" onclick="toggleRedMode()">🔴 야간</button>
+      <button class="btn-secondary" style="padding:7px 9px;font-size:11px;" onclick="openInstallModal()">📲 설치</button>
+    </div>
   </header>
 
   <!-- Active Gear Selector -->
@@ -395,6 +436,13 @@
 
       <div id="previewWrap" style="display:none;margin-bottom:10px;text-align:center;">
         <img id="photoPreview" style="max-height:170px;border-radius:12px;max-width:100%;object-fit:cover;border:1px solid var(--border);" alt="preview">
+        <div id="histBox" class="hist-box">
+          <div style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--text-sub);margin-bottom:4px;">
+            <span>📊 샘플 사진 RGB 히스토그램</span>
+            <span id="clipStatText" style="color:var(--green);font-weight:800;">계조 양호</span>
+          </div>
+          <canvas id="histCanvas" width="320" height="64"></canvas>
+        </div>
       </div>
 
       <div class="photo-btn-row">
@@ -666,7 +714,19 @@
         </div>
 
         <input type="file" id="mergeFilesInput" accept="image/*" multiple style="display:none" onchange="handleMergeFilesSelect(event)">
-        <button class="btn-primary" onclick="document.getElementById('mergeFilesInput').click()">📂 브라케팅 사진 2~7장 선택하기 (JPG/PNG/HEIC)</button>
+        <div style="display:flex;gap:6px;">
+          <button class="btn-primary" style="flex:1;" onclick="document.getElementById('mergeFilesInput').click()">📂 브라케팅 사진 2~7장 선택</button>
+          <button id="clearMergeBtn" class="btn-secondary" style="display:none;padding:10px 12px;" onclick="clearMergeImages()">🗑️ 비우기</button>
+        </div>
+
+        <!-- Handheld Auto-Align Toggle -->
+        <div id="alignToggleBar" class="tc-bar visible on" style="margin-top:8px;" onclick="toggleMergeAutoAlign()">
+          <div>
+            <div style="font-size:12px;font-weight:800;color:#fff;">🧲 손각대 자동 미세 정렬 (고스트 방지)</div>
+            <div id="alignStatusSub" style="font-size:10px;color:var(--text-sub);margin-top:2px;">ON · 미세 흔들림(±16px)을 자동 보정해 겹침 없이 합성합니다</div>
+          </div>
+          <div class="tc-switch"><div class="tc-knob"></div></div>
+        </div>
 
         <div id="mergeThumbsWrap" class="thumb-strip" style="display:none;margin-top:8px;"></div>
 
@@ -935,6 +995,18 @@
           </div>
           <svg id="nightSkySvg" viewBox="0 0 360 135" style="width:100%;height:auto;background:rgba(0,0,0,0.35);border-radius:12px;border:1px solid var(--border);"></svg>
         </div>
+
+        <!-- Golden Hour / Blue Hour / Astro Twilight Box (v5.4) -->
+        <div style="margin-top:12px;border-top:1px solid var(--border);padding-top:10px;">
+          <div style="font-size:11.5px;font-weight:800;color:var(--accent);">☀️ 일출·일몰 · 골든아워 · 천문박명 (선택일 기준)</div>
+          <div class="sun-grid">
+            <div class="sun-pill"><span style="color:var(--text-sub);">🌅 일출 / 골든AM</span><b id="sunRiseGoldenVal" style="color:#fff;">--:--</b></div>
+            <div class="sun-pill"><span style="color:var(--text-sub);">🌇 골든PM / 일몰</span><b id="sunSetGoldenVal" style="color:#fff;">--:--</b></div>
+            <div class="sun-pill"><span style="color:var(--text-sub);">🌆 블루아워(저녁)</span><b id="sunBluePmVal" style="color:#93c5fd;">--:--</b></div>
+            <div class="sun-pill"><span style="color:var(--text-sub);">🌌 완전암흑(박명)</span><b id="sunAstroDarkVal" style="color:var(--green);">--:--</b></div>
+          </div>
+          <div id="meteorShowerBox" class="meteor-banner"></div>
+        </div>
       </div>
 
       <div class="card">
@@ -1175,7 +1247,7 @@
       <li>저장한 파일의 이름을 <b>index.html</b>로 바꿉니다.</li>
       <li>깃허브 저장소(<b>lhc1239/ddalkkak</b>)에서 <b>[Add file] → [Upload files]</b>로 덮어쓰기 후 <b>[Commit changes]</b>를 누릅니다.</li>
       <li>1~2분 뒤 아이폰 <b>Safari</b>에서 <b>lhc1239.github.io/ddalkkak/</b>에 접속 → 하단 <b>공유 [↑] → [홈 화면에 추가]</b>!</li>
-      <li>이미 홈 화면에 추가해 두셨다면 앱을 위로 쓸어 완전히 종료했다가 다시 켜면 v5.3로 자동 갱신됩니다.</li>
+      <li>이미 홈 화면에 추가해 두셨다면 앱을 위로 쓸어 완전히 종료했다가 다시 켜면 v5.4로 자동 갱신됩니다.</li>
     </ol>
     <button class="btn-primary" style="margin-top:8px;" onclick="closeInstallModal()">확인</button>
   </div>
@@ -1298,7 +1370,9 @@ const state = {
   lon: 128.6014,
   locName: '대구광역시',
   calFilter: 'all',
-  lastBlobUrl: null
+  lastBlobUrl: null,
+  redMode: false,
+  mergeAutoAlign: true
 };
 
 const BASE_SHUTTERS = [
@@ -1311,6 +1385,57 @@ const BASE_SHUTTERS = [
   { label: '1s',     val: 1 },      { label: '2s',     val: 2 },
   { label: '4s',     val: 4 }
 ];
+
+// Safe localStorage persistence (guards Safari private mode)
+const STORAGE_KEY = 'ddalkkak_v54_prefs';
+function savePrefs() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      kitKey: state.kitKey,
+      pocketTele: state.pocketTele,
+      tcEnabled: state.tcEnabled,
+      baseFocal: state.baseFocal,
+      wbMood: state.wbMood,
+      lat: state.lat,
+      lon: state.lon,
+      locName: state.locName,
+      redMode: state.redMode,
+      mergeAutoAlign: state.mergeAutoAlign,
+      calibChecks: state.calibChecks
+    }));
+  } catch (e) {}
+}
+function loadPrefs() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const p = JSON.parse(raw);
+    if (p.kitKey && KITS[p.kitKey]) state.kitKey = p.kitKey;
+    if (typeof p.pocketTele === 'boolean') state.pocketTele = p.pocketTele;
+    if (typeof p.tcEnabled === 'boolean') state.tcEnabled = p.tcEnabled;
+    if (typeof p.baseFocal === 'number' && p.baseFocal >= 7) state.baseFocal = p.baseFocal;
+    if (p.wbMood) state.wbMood = p.wbMood;
+    if (typeof p.lat === 'number' && typeof p.lon === 'number') {
+      state.lat = p.lat; state.lon = p.lon;
+      if (p.locName) state.locName = p.locName;
+    }
+    if (typeof p.redMode === 'boolean') state.redMode = p.redMode;
+    if (typeof p.mergeAutoAlign === 'boolean') state.mergeAutoAlign = p.mergeAutoAlign;
+    if (Array.isArray(p.calibChecks) && p.calibChecks.length === 4) state.calibChecks = p.calibChecks;
+  } catch (e) {}
+}
+function applyRedModeUI() {
+  document.body.classList.toggle('red-mode', !!state.redMode);
+  const btn = document.getElementById('redModeBtn');
+  if (btn) btn.textContent = state.redMode ? '☀️ 일반' : '🔴 야간';
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', state.redMode ? '#060000' : '#0f1311');
+}
+function toggleRedMode() {
+  state.redMode = !state.redMode;
+  applyRedModeUI();
+  savePrefs();
+}
 
 function getEffectiveFocal() {
   if (state.kitKey === 'pocket_20') return state.pocketTele ? 22.06 : 7.35;
@@ -1347,7 +1472,7 @@ function selectKit(kitKey, keepFocal) {
   if (kitKey !== 'a6400_55210') state.tcEnabled = false;
   state.apIndex = 0;
   state.mp = kit.defaultMp;
-  const maxF = (kitKey === 'a6400_55210') ? 450 : 60;
+  const maxF = getMaxFocusDist();
   if (state.focusDist < kit.minFocus) state.focusDist = kit.minFocus;
   if (state.focusDist > maxF) state.focusDist = maxF;
 
@@ -1357,6 +1482,7 @@ function selectKit(kitKey, keepFocal) {
   if (kit.isZoom) document.getElementById('focalSlider').value = state.baseFocal;
   updateExtraBarsUI();
   updateAllCalculations();
+  savePrefs();
 }
 
 function togglePocketFocal() {
@@ -1365,6 +1491,7 @@ function togglePocketFocal() {
   state.apIndex = 0;
   updateExtraBarsUI();
   updateAllCalculations();
+  savePrefs();
 }
 
 function toggleTeleconverter() {
@@ -1372,6 +1499,7 @@ function toggleTeleconverter() {
   state.tcEnabled = !state.tcEnabled;
   updateExtraBarsUI();
   updateAllCalculations();
+  savePrefs();
 }
 
 function updateExtraBarsUI() {
@@ -1468,6 +1596,7 @@ function setWbMood(mood, chipEl) {
   if (chipEl) chipEl.classList.add('active');
   updateWbDisplay();
   calculateMeterRecommendation();
+  savePrefs();
 }
 
 function getRecommendedKelvin() {
@@ -1561,7 +1690,10 @@ function parseExifFromArrayBuffer(buffer) {
           const eo = exifIfdOffset + 2 + i * 12;
           if (eo + 12 > length) break;
           const tag = view.getUint16(eo, little);
-          if (tag === 0x8827) result.iso = view.getUint16(eo + 8, little);
+          if (tag === 0x8827) {
+            const tType = view.getUint16(eo + 2, little);
+            result.iso = (tType === 4) ? view.getUint32(eo + 8, little) : view.getUint16(eo + 8, little);
+          }
           else if (tag === 0x829A) {
             const ro = tiffOffset + view.getUint32(eo + 8, little);
             if (ro + 8 <= length) {
@@ -1610,22 +1742,27 @@ function handlePhotoUpload(e) {
       let avgLum = 110, avgR = 128, avgG = 128, avgB = 128, validPx = 0;
       try {
         const cvs = document.createElement('canvas');
-        cvs.width = 64; cvs.height = 64;
+        cvs.width = 96; cvs.height = 96;
         const ctx = cvs.getContext('2d');
-        ctx.drawImage(img, 0, 0, 64, 64);
-        const data = ctx.getImageData(0, 0, 64, 64).data;
+        ctx.drawImage(img, 0, 0, 96, 96);
+        const data = ctx.getImageData(0, 0, 96, 96).data;
         let lumSum = 0, rSum = 0, gSum = 0, bSum = 0;
         let allR = 0, allG = 0, allB = 0;
-        const pxCount = 64 * 64;
+        const pxCount = 96 * 96;
+        const histR = new Uint32Array(64), histG = new Uint32Array(64), histB = new Uint32Array(64);
+        let clipHi = 0, clipLo = 0;
         for (let i = 0; i < data.length; i += 4) {
           const r = data[i], g = data[i+1], b = data[i+2];
           const lum = 0.299 * r + 0.587 * g + 0.114 * b;
           lumSum += lum; allR += r; allG += g; allB += b;
-          // Exclude crushed blacks (<18) & clipped highlights (>245) for cleaner illuminant estimation
+          histR[r >> 2]++; histG[g >> 2]++; histB[b >> 2]++;
+          if (lum >= 248) clipHi++;
+          if (lum <= 8) clipLo++;
           if (lum >= 18 && lum <= 245 && r < 250 && g < 250 && b < 250) {
             rSum += r; gSum += g; bSum += b; validPx++;
           }
         }
+        drawPhotoHistogram(histR, histG, histB, clipHi / pxCount, clipLo / pxCount);
         avgLum = lumSum / pxCount;
         if (validPx >= 64) {
           avgR = Math.max(1, rSum / validPx);
@@ -1676,6 +1813,57 @@ function handlePhotoUpload(e) {
     document.getElementById('previewWrap').style.display = 'block';
   };
   reader.readAsArrayBuffer(file);
+}
+
+
+function drawPhotoHistogram(hR, hG, hB, hiRatio, loRatio) {
+  const box = document.getElementById('histBox');
+  const cvs = document.getElementById('histCanvas');
+  if (!box || !cvs) return;
+  box.style.display = 'block';
+  const ctx = cvs.getContext('2d');
+  const W = cvs.width, H = cvs.height;
+  ctx.fillStyle = '#0a0e0c';
+  ctx.fillRect(0, 0, W, H);
+
+  let maxV = 1;
+  for (let i = 1; i < 63; i++) {
+    if (hR[i] > maxV) maxV = hR[i];
+    if (hG[i] > maxV) maxV = hG[i];
+    if (hB[i] > maxV) maxV = hB[i];
+  }
+  const drawCh = (arr, color) => {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(0, H);
+    for (let i = 0; i < 64; i++) {
+      const x = (i / 63) * W;
+      const y = H - Math.min(1, arr[i] / (maxV * 1.12)) * (H - 6);
+      ctx.lineTo(x, y);
+    }
+    ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
+  };
+  ctx.globalCompositeOperation = 'screen';
+  drawCh(hR, 'rgba(248, 113, 113, 0.55)');
+  drawCh(hG, 'rgba(74, 222, 128, 0.55)');
+  drawCh(hB, 'rgba(96, 165, 250, 0.55)');
+  ctx.globalCompositeOperation = 'source-over';
+
+  const hiPct = (hiRatio * 100).toFixed(1), loPct = (loRatio * 100).toFixed(1);
+  const st = document.getElementById('clipStatText');
+  if (hiRatio > 0.04 && loRatio > 0.08) {
+    st.textContent = `⚠️ 명부 ${hiPct}%·암부 ${loPct}% (HDR 브라케팅 추천!)`;
+    st.style.color = 'var(--accent)';
+  } else if (hiRatio > 0.05) {
+    st.textContent = `☀️ 명부 날림 ${hiPct}% (-0.7EV 권장)`;
+    st.style.color = 'var(--danger)';
+  } else if (loRatio > 0.15) {
+    st.textContent = `🌑 암부 뭉침 ${loPct}% (ISO/셔터 확보)`;
+    st.style.color = 'var(--blue)';
+  } else {
+    st.textContent = `✅ 계조 안정 (명부 ${hiPct}% · 암부 ${loPct}%)`;
+    st.style.color = 'var(--green)';
+  }
 }
 
 function formatShutterNice(sec) {
@@ -1786,14 +1974,18 @@ function calculateMeterRecommendation() {
 }
 
 // ==================== 3. 초점·심도 & 화각 뷰파인더 ====================
+function getMaxFocusDist() {
+  if (state.kitKey === 'a6400_55210') return state.tcEnabled ? 1500 : 500;
+  return 60;
+}
 function sliderToFocusDist(v) {
   const minF = KITS[state.kitKey].minFocus;
-  const maxF = (state.kitKey === 'a6400_55210') ? 450 : 60;
+  const maxF = getMaxFocusDist();
   return minF * Math.pow(maxF / minF, v / 100);
 }
 function focusDistToSlider(d) {
   const minF = KITS[state.kitKey].minFocus;
-  const maxF = (state.kitKey === 'a6400_55210') ? 450 : 60;
+  const maxF = getMaxFocusDist();
   const clamped = Math.max(minF, Math.min(maxF, d));
   return 100 * Math.log(clamped / minF) / Math.log(maxF / minF);
 }
@@ -1803,8 +1995,9 @@ function onFocusSliderInput(v) {
 }
 function stepFocus(dir) {
   const minF = KITS[state.kitKey].minFocus;
-  const step = state.focusDist < 2 ? 0.1 : state.focusDist < 10 ? 0.5 : state.focusDist < 50 ? 2 : 10;
-  state.focusDist = Math.max(minF, Math.min(500, Math.round((state.focusDist + dir * step) * 100) / 100));
+  const maxF = getMaxFocusDist();
+  const step = state.focusDist < 2 ? 0.1 : state.focusDist < 10 ? 0.5 : state.focusDist < 50 ? 2 : state.focusDist < 200 ? 10 : 50;
+  state.focusDist = Math.max(minF, Math.min(maxF, Math.round((state.focusDist + dir * step) * 100) / 100));
   document.getElementById('focusSlider').value = focusDistToSlider(state.focusDist);
   updateDofUI();
 }
@@ -1817,6 +2010,7 @@ function setBaseFocalLen(val) {
   state.baseFocal = parseFloat(val);
   updateExtraBarsUI();
   updateAllCalculations();
+  savePrefs();
 }
 
 function computeDof(f_mm, N, s_m, coc_mm) {
@@ -1896,7 +2090,8 @@ function updateDofUI() {
 function snapToHyperfocal() {
   const kit = KITS[state.kitKey];
   const res = computeDof(getEffectiveFocal(), getCurrentAperture(), state.focusDist, kit.coc);
-  state.focusDist = Math.min(500, Math.round((res.H_m + 0.05) * 100) / 100);
+  const maxF = Math.max(getMaxFocusDist(), Math.ceil(res.H_m + 1));
+  state.focusDist = Math.min(maxF, Math.round((res.H_m + 0.05) * 100) / 100);
   updateDofUI();
 }
 function openHfCardModal() {
@@ -2169,7 +2364,7 @@ function handleMergeFilesSelect(e) {
   Promise.all(files.map((file, origIdx) => new Promise(async (resolve) => {
     let exif = null;
     try {
-      const headBuf = await file.slice(0, 131072).arrayBuffer();
+      const headBuf = await file.slice(0, 262144).arrayBuffer();
       exif = parseExifFromArrayBuffer(headBuf);
     } catch (err) {}
 
@@ -2207,9 +2402,124 @@ function handleMergeFilesSelect(e) {
     const resOpt0 = document.querySelector('#exportResSelect option[value="0"]');
     if (resOpt0) resOpt0.textContent = `원본 100% (${baseImg.naturalWidth}×${baseImg.naturalHeight} · ${mpNum}MP)`;
 
+    document.getElementById('clearMergeBtn').style.display = 'inline-flex';
     document.getElementById('mergeControlsWrap').style.display = 'block';
+    computeAutoAlignOffsets();
     runBracketingMerge(true);
   });
+}
+
+function toggleMergeAutoAlign() {
+  state.mergeAutoAlign = !state.mergeAutoAlign;
+  updateAlignToggleUI();
+  savePrefs();
+  if (state.mergeImages.length >= 2) {
+    computeAutoAlignOffsets();
+    runBracketingMerge(true);
+  }
+}
+
+function updateAlignToggleUI() {
+  const bar = document.getElementById('alignToggleBar');
+  const sub = document.getElementById('alignStatusSub');
+  if (!bar || !sub) return;
+  bar.classList.toggle('on', !!state.mergeAutoAlign);
+  sub.innerHTML = state.mergeAutoAlign
+    ? `<b style="color:var(--accent);">ON</b> · 미세 흔들림(±16px)을 자동 정렬해 고스트 없이 합성합니다`
+    : `OFF · 삼각대 완벽 고정 상태 (정렬 없이 원본 좌표 그대로 합성)`;
+}
+
+function clearMergeImages() {
+  state.mergeImages.forEach(it => URL.revokeObjectURL(it.url));
+  state.mergeImages = [];
+  document.getElementById('mergeThumbsWrap').style.display = 'none';
+  document.getElementById('mergeThumbsWrap').innerHTML = '';
+  document.getElementById('mergeControlsWrap').style.display = 'none';
+  document.getElementById('clearMergeBtn').style.display = 'none';
+  document.getElementById('exportProgressWrap').style.display = 'none';
+}
+
+// Coarse-to-fine 2D translation alignment (mean-normalized SAD on center ROI -> works across different EV exposures!)
+function computeAutoAlignOffsets() {
+  const imgs = state.mergeImages;
+  if (imgs.length < 2) return;
+  const midIdx = Math.floor(imgs.length / 2);
+  imgs.forEach(it => { it.dxNorm = 0; it.dyNorm = 0; });
+  if (!state.mergeAutoAlign) return;
+
+  const baseImg = imgs[midIdx].img;
+  const aW = 240;
+  const aH = Math.max(60, Math.round(aW * (baseImg.naturalHeight / baseImg.naturalWidth)));
+
+  // Extract normalized gradient magnitude map (exposure-invariant!) so -2EV and +2EV align accurately
+  const getEdgeMap = (im) => {
+    const c = document.createElement('canvas');
+    c.width = aW; c.height = aH;
+    const cx = c.getContext('2d');
+    cx.drawImage(im, 0, 0, aW, aH);
+    const d = cx.getImageData(0, 0, aW, aH).data;
+    const lum = new Float32Array(aW * aH);
+    let mean = 0;
+    for (let i = 0; i < aW * aH; i++) {
+      const v = 0.299 * d[i*4] + 0.587 * d[i*4+1] + 0.114 * d[i*4+2];
+      lum[i] = v; mean += v;
+    }
+    mean = Math.max(1, mean / (aW * aH));
+    const edge = new Float32Array(aW * aH);
+    for (let y = 1; y < aH - 1; y++) {
+      const row = y * aW;
+      for (let x = 1; x < aW - 1; x++) {
+        const gx = lum[row + x + 1] - lum[row + x - 1];
+        const gy = lum[row + x + aW] - lum[row + x - aW];
+        edge[row + x] = Math.sqrt(gx * gx + gy * gy) / mean;
+      }
+    }
+    return edge;
+  };
+
+  const refEdge = getEdgeMap(baseImg);
+  const maxShift = 10; // ±10px at 240px width (~±4% frame shift!)
+  const marginX = Math.max(maxShift + 2, Math.floor(aW * 0.16));
+  const marginY = Math.max(maxShift + 2, Math.floor(aH * 0.16));
+  if (marginX * 2 >= aW - 4 || marginY * 2 >= aH - 4) return;
+
+  for (let f = 0; f < imgs.length; f++) {
+    if (f === midIdx) continue;
+    const curEdge = getEdgeMap(imgs[f].img);
+    let bestDx = 0, bestDy = 0, bestErr = Infinity;
+
+    // Coarse search (step 2)
+    for (let dy = -maxShift; dy <= maxShift; dy += 2) {
+      for (let dx = -maxShift; dx <= maxShift; dx += 2) {
+        let err = 0;
+        for (let y = marginY; y < aH - marginY; y += 2) {
+          const rRow = y * aW;
+          const cRow = (y - dy) * aW;
+          for (let x = marginX; x < aW - marginX; x += 2) {
+            err += Math.abs(refEdge[rRow + x] - curEdge[cRow + (x - dx)]);
+          }
+        }
+        if (err < bestErr) { bestErr = err; bestDx = dx; bestDy = dy; }
+      }
+    }
+    // Fine search (±1 around coarse best)
+    let fineDx = bestDx, fineDy = bestDy;
+    for (let dy = bestDy - 1; dy <= bestDy + 1; dy++) {
+      for (let dx = bestDx - 1; dx <= bestDx + 1; dx++) {
+        let err = 0;
+        for (let y = marginY; y < aH - marginY; y++) {
+          const rRow = y * aW;
+          const cRow = (y - dy) * aW;
+          for (let x = marginX; x < aW - marginX; x++) {
+            err += Math.abs(refEdge[rRow + x] - curEdge[cRow + (x - dx)]);
+          }
+        }
+        if (err < bestErr) { bestErr = err; fineDx = dx; fineDy = dy; }
+      }
+    }
+    imgs[f].dxNorm = fineDx / aW;
+    imgs[f].dyNorm = fineDy / aH;
+  }
 }
 
 function getMergeParams() {
@@ -2271,8 +2581,13 @@ function computeMergedStrip(framesData, stripW, stripH, padTop, padBottom, mode,
           if (lum < 0.05) w *= 0.11;
 
           const normRank = N > 1 ? (f / (N - 1)) : 0.5;
-          if (refLum > 0.62) w *= (1 + highRecover * 3.8 * (1 - normRank));
-          if (refLum < 0.38) w *= (1 + shadowBoost * 3.8 * normRank);
+          // Smoothstep ramps eliminate abrupt halo/banding lines in smooth skies & gradients!
+          const hiT = refLum <= 0.42 ? 0 : (refLum >= 0.85 ? 1 : (refLum - 0.42) / 0.43);
+          const hiSmooth = hiT * hiT * (3 - 2 * hiT);
+          const loT = refLum >= 0.58 ? 0 : (refLum <= 0.15 ? 1 : (0.58 - refLum) / 0.43);
+          const loSmooth = loT * loT * (3 - 2 * loT);
+          w *= (1 + hiSmooth * highRecover * 4.2 * (1 - normRank));
+          w *= (1 + loSmooth * shadowBoost * 4.2 * normRank);
 
           wSum += w;
           rAcc += r * w; gAcc += g * w; bAcc += b * w;
@@ -2421,7 +2736,10 @@ function runBracketingMerge(isPreview) {
     const c = document.createElement('canvas');
     c.width = W; c.height = H;
     const cx = c.getContext('2d');
-    cx.drawImage(it.img, 0, 0, W, H);
+    const ox = state.mergeAutoAlign ? Math.round((it.dxNorm || 0) * W) : 0;
+    const oy = state.mergeAutoAlign ? Math.round((it.dyNorm || 0) * H) : 0;
+    cx.drawImage(it.img, 0, 0, W, H); // Fill edge border cleanly first
+    if (ox !== 0 || oy !== 0) cx.drawImage(it.img, ox, oy, W, H);
     return cx.getImageData(0, 0, W, H).data;
   });
 
@@ -2532,11 +2850,16 @@ async function exportHighResMergedImage() {
 
       const framesStrip = [];
       for (let f = 0; f < imgs.length; f++) {
-        const im = imgs[f].img;
-        const srcY = Math.max(0, Math.min(im.naturalHeight - 1, (readY / H) * im.naturalHeight));
-        const srcH = Math.max(1, Math.min(im.naturalHeight - srcY, (readH / H) * im.naturalHeight));
+        const it = imgs[f];
+        const im = it.img;
+        const ox = state.mergeAutoAlign ? Math.round((it.dxNorm || 0) * W) : 0;
+        const oy = state.mergeAutoAlign ? Math.round((it.dyNorm || 0) * H) : 0;
         scratchCtx.clearRect(0, 0, W, readH);
-        scratchCtx.drawImage(im, 0, srcY, im.naturalWidth, srcH, 0, 0, W, readH);
+        // Base draw fills thin border margins cleanly; aligned draw places image at exact (ox, oy - readY)
+        scratchCtx.drawImage(im, 0, -readY, W, H);
+        if (ox !== 0 || oy !== 0) {
+          scratchCtx.drawImage(im, ox, oy - readY, W, H);
+        }
         framesStrip.push(new Uint8ClampedArray(scratchCtx.getImageData(0, 0, W, readH).data));
       }
 
@@ -2655,11 +2978,13 @@ function syncIntervalToNpf() {
   updateTimerIdleDisplay();
 }
 function stepIntervalShutter(d) {
+  resetMainTimer();
   state.intervalShutterSec = Math.max(0.5, Math.min(30, Math.round((state.intervalShutterSec + d) * 10) / 10));
   updateIntervalCalcUI();
   updateTimerIdleDisplay();
 }
 function setIntervalShots(shots, chipEl) {
+  resetMainTimer();
   state.intervalShots = shots;
   document.querySelectorAll('#intervalControlsBox .sample-chip').forEach(c => c.classList.remove('active'));
   if (chipEl) chipEl.classList.add('active');
@@ -2777,8 +3102,8 @@ function renderCalibChecklist() {
     </div>
   `).join('');
 }
-function toggleCalibCheck(i) { state.calibChecks[i] = !state.calibChecks[i]; renderCalibChecklist(); }
-function resetCalibChecks() { state.calibChecks = [false, false, false, false]; renderCalibChecklist(); }
+function toggleCalibCheck(i) { state.calibChecks[i] = !state.calibChecks[i]; renderCalibChecklist(); savePrefs(); }
+function resetCalibChecks() { state.calibChecks = [false, false, false, false]; renderCalibChecklist(); savePrefs(); }
 
 function stepNdStops(d) {
   state.ndStops = Math.max(1, Math.min(15, state.ndStops + d));
@@ -2945,18 +3270,21 @@ function setCalendarFilter(f, chipEl) {
   state.calFilter = f;
   document.querySelectorAll('#moon-plan .sample-chip').forEach(c => c.classList.remove('active'));
   if (chipEl) chipEl.classList.add('active');
+  updateSunTwilightAndMeteors(dateStr);
   render14DayCalendar();
 }
 
 function analyzeNight(dateStr) {
+  // Scan noon-to-noon (12:00 today ~ 12:00 tomorrow) so tonight's actual post-midnight moonset is captured accurately!
   let riseStr = '없음', setStr = '없음', prevAlt = null;
-  for (let m = 0; m <= 1440; m += 10) {
+  for (let m = 720; m <= 2160; m += 10) {
     const dt = parseLocalKstDate(dateStr, Math.floor(m / 60), m % 60);
     const alt = getAstroSnapshot(dt, state.lat, state.lon).moonH.alt;
     if (prevAlt !== null) {
       const hh = String(Math.floor(m / 60) % 24).padStart(2, '0'), mm = String(m % 60).padStart(2, '0');
-      if (prevAlt < 0 && alt >= 0 && riseStr === '없음') riseStr = `${hh}:${mm}`;
-      if (prevAlt >= 0 && alt < 0 && setStr === '없음') setStr = `${hh}:${mm}`;
+      const nextTag = m >= 1440 ? '익일 ' : '';
+      if (prevAlt < 0 && alt >= 0 && riseStr === '없음') riseStr = `${nextTag}${hh}:${mm}`;
+      if (prevAlt >= 0 && alt < 0 && setStr === '없음') setStr = `${nextTag}${hh}:${mm}`;
     }
     prevAlt = alt;
   }
@@ -2971,13 +3299,15 @@ function analyzeNight(dateStr) {
     if (snap.mwH.alt > maxMwAlt) maxMwAlt = snap.mwH.alt;
     const isDark = snap.sunH.alt <= -14;
     const moonFree = (snap.moonH.alt <= 0) || (snap.illum <= 8);
-    if (isDark) {
+    if (i < 48 && isDark) {
       darkTotalMins += 15;
       if (moonFree) {
         darkMoonlessMins += 15;
         const hh = String(Math.floor(totalMin / 60) % 24).padStart(2, '0'), mm = String(totalMin % 60).padStart(2, '0');
+        const endMin = totalMin + 15;
+        const ehh = String(Math.floor(endMin / 60) % 24).padStart(2, '0'), emm = String(endMin % 60).padStart(2, '0');
         if (!moonlessStart) moonlessStart = `${hh}:${mm}`;
-        moonlessEnd = `${hh}:${mm}`;
+        moonlessEnd = `${ehh}:${emm}`;
       }
     }
     samples.push({ i, totalMin, moonAlt: snap.moonH.alt, mwAlt: snap.mwH.alt, isDark, moonFree });
@@ -2987,6 +3317,63 @@ function analyzeNight(dateStr) {
   const starScore = Math.min(99, Math.max(10, Math.round(darkRatio * 75 + (100 - midSnap.illum) * 0.25)));
   let moonScore = midSnap.illum < 12 ? midSnap.illum * 2 : (midSnap.illum <= 88 ? Math.round(70 + (midSnap.illum / 88) * 28) : Math.round(92 - (midSnap.illum - 88) * 0.8));
   return { riseStr, setStr, samples, maxMwAlt, darkMoonlessMins, moonlessStart, moonlessEnd, midSnap, starScore, moonScore };
+}
+
+
+const METEOR_SHOWERS = [
+  { name: '사분의자리 유성우', month: 1, day: 4, zhr: 120, tip: '겨울 3대 유성우 · 극대 시간이 짧아 새벽 2~5시 집중 촬영' },
+  { name: '거문고자리 유성우', month: 4, day: 22, zhr: 18, tip: '화구(밝은 별똥별)가 간간이 떨어지는 봄 유성우' },
+  { name: '페르세우스자리 유성우', month: 8, day: 13, zhr: 100, tip: '여름 은하수와 동시에 담기 좋은 최고의 3대 유성우' },
+  { name: '오리온자리 유성우', month: 10, day: 21, zhr: 20, tip: '핼리혜성 기원 · 속도가 빨라 16mm F2.8 광각 인터벌 추천' },
+  { name: '사자자리 유성우', month: 11, day: 17, zhr: 15, tip: '가을 늦밤~새벽 동쪽 하늘 방향 촬영' },
+  { name: '쌍둥이자리 유성우', month: 12, day: 14, zhr: 120, tip: '연중 최다급(시간당 최대 120개) · 16mm F2.8 14초 무한 인터벌 강력 추천!' }
+];
+
+function updateSunTwilightAndMeteors(dateStr) {
+  let sunrise = '--:--', goldenAmEnd = '--:--', goldenPmStart = '--:--', sunset = '--:--', bluePmEnd = '--:--', astroDusk = '--:--', astroDawn = '--:--';
+  let prevAlt = null;
+  for (let m = 0; m <= 1440; m += 4) {
+    const dt = parseLocalKstDate(dateStr, Math.floor(m / 60), m % 60);
+    const alt = getAstroSnapshot(dt, state.lat, state.lon).sunH.alt;
+    if (prevAlt !== null) {
+      const t = `${String(Math.floor(m / 60) % 24).padStart(2,'0')}:${String(m % 60).padStart(2,'0')}`;
+      if (prevAlt < -18 && alt >= -18) astroDawn = t;
+      if (prevAlt < -0.83 && alt >= -0.83) sunrise = t;
+      if (prevAlt < 6 && alt >= 6) goldenAmEnd = t;
+      if (prevAlt >= 6 && alt < 6) goldenPmStart = t;
+      if (prevAlt >= -0.83 && alt < -0.83) sunset = t;
+      if (prevAlt >= -6 && alt < -6) bluePmEnd = t;
+      if (prevAlt >= -18 && alt < -18) astroDusk = t;
+    }
+    prevAlt = alt;
+  }
+  document.getElementById('sunRiseGoldenVal').textContent = `${sunrise} ~ ${goldenAmEnd}`;
+  document.getElementById('sunSetGoldenVal').textContent = `${goldenPmStart} ~ ${sunset}`;
+  document.getElementById('sunBluePmVal').textContent = `${sunset} ~ ${bluePmEnd}`;
+  document.getElementById('sunAstroDarkVal').textContent = `${astroDusk} ~ ${astroDawn}`;
+
+  // Find closest upcoming meteor shower from selected date
+  const [y, mo, da] = dateStr.split('-').map(Number);
+  const curMs = Date.UTC(y, mo - 1, da);
+  let best = null, bestDiff = 9999;
+  for (const sh of METEOR_SHOWERS) {
+    for (const yr of [y, y + 1]) {
+      const shMs = Date.UTC(yr, sh.month - 1, sh.day);
+      const diff = Math.round((shMs - curMs) / 86400000);
+      if (diff >= -2 && diff < bestDiff) {
+        bestDiff = diff;
+        best = { ...sh, yr, diff };
+      }
+    }
+  }
+  const mBox = document.getElementById('meteorShowerBox');
+  if (best && mBox) {
+    const dBadge = best.diff === 0 ? '🔥 오늘 극대!' : (best.diff > 0 ? `D-${best.diff}` : `극대 직후 (D+${Math.abs(best.diff)})`);
+    mBox.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;">
+      <b style="color:#e9d5ff;">☄️ 다가오는 유성우: ${best.name} (${best.month}/${best.day})</b>
+      <span style="background:rgba(192,132,252,0.28);color:#f3e8ff;padding:2px 7px;border-radius:6px;font-weight:800;font-size:10.5px;">${dBadge} · ZHR ${best.zhr}</span>
+    </div><div style="color:#cbd5e1;">${best.tip}</div>`;
+  }
 }
 
 function updateMoonPlanner() {
@@ -3339,7 +3726,7 @@ function locateMyGps() {
 }
 function syncMapLocToMoonPlanner() {
   state.lat = selectedMapPoint.lat; state.lon = selectedMapPoint.lon; state.locName = selectedMapPoint.name;
-  updateMoonPlanner(); switchTab('moon');
+  savePrefs(); updateMoonPlanner(); switchTab('moon');
 }
 function calculateSpotObstacle() {
   const myAlt = parseFloat(document.getElementById('myAltSlider').value);
@@ -3468,8 +3855,17 @@ function updateAllCalculations() {
 }
 
 window.addEventListener('DOMContentLoaded', () => {
+  loadPrefs();
+  applyRedModeUI();
   document.getElementById('plannerDateInput').value = getTodayKstStr();
+  document.querySelectorAll('.kit-pill').forEach(btn => btn.classList.toggle('active', btn.dataset.kit === state.kitKey));
+  document.querySelectorAll('[data-wbstyle]').forEach(c => c.classList.toggle('active', c.dataset.wbstyle === state.wbMood));
+  const kit = KITS[state.kitKey];
+  document.getElementById('activeSensorBadge').textContent = kit.sensorName;
+  document.getElementById('zoomCtrlRow').style.display = kit.isZoom ? 'block' : 'none';
+  if (kit.isZoom) document.getElementById('focalSlider').value = state.baseFocal;
   updateExtraBarsUI();
+  updateAlignToggleUI();
   updateMergeGuideText();
   updateEvBracketCalc();
   renderCalibChecklist();
