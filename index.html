@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="딸-깍">
 <meta name="theme-color" content="#0f1311">
-<title>딸-깍 PRO v5.6 — α6400 스마트 노출·색온도·HDR/포커스 합성기</title>
+<title>딸-깍 PRO v5.7 — α6400 스마트 노출·색온도·HDR/포커스 합성기</title>
 <link rel="apple-touch-icon" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'><rect width='180' height='180' rx='40' fill='%23141a16'/><circle cx='90' cy='90' r='56' fill='none' stroke='%23f3b33d' stroke-width='10'/><circle cx='90' cy='90' r='24' fill='%23f3b33d'/><circle cx='128' cy='52' r='8' fill='%234ade80'/></svg>">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <style>
@@ -44,7 +44,7 @@
     --text-sub: #b94a4a;
     --border: rgba(239, 68, 68, 0.22);
   }
-  body.red-mode img, body.red-mode canvas, body.red-mode #lpMap {
+  body.red-mode img, body.red-mode canvas, body.red-mode video, body.red-mode #lpMap {
     filter: sepia(100%) hue-rotate(-50deg) saturate(280%) brightness(0.72);
   }
   body.red-mode .brand-title, body.red-mode .callout-title, body.red-mode .metric-val { color: #fca5a5 !important; }
@@ -454,7 +454,7 @@
     <div class="brand-wrap">
       <div class="brand-logo">딸깍</div>
       <div>
-        <div class="brand-title">딸-깍 <span class="brand-badge">PRO v5.6</span></div>
+        <div class="brand-title">딸-깍 <span class="brand-badge">PRO v5.7</span></div>
         <div class="brand-sub">α6400 노출·색온도(K)·HDR/심도 브라케팅 합성</div>
       </div>
     </div>
@@ -794,7 +794,7 @@
             <span><span id="zoomRangeTitle">55-210mm</span> 줌 조절 <span id="zoomTcBadge" style="color:var(--accent);"></span></span>
             <span id="focalLabel" style="color:var(--accent);">55 mm</span>
           </div>
-          <input type="range" id="focalSlider" min="55" max="210" step="5" value="55" oninput="setBaseFocalLen(this.value)">
+          <input type="range" id="focalSlider" min="55" max="210" step="1" value="55" oninput="setBaseFocalLen(this.value)">
         </div>
 
         <div style="display:flex;gap:8px;margin-top:14px;">
@@ -1555,7 +1555,7 @@
       <li>저장한 파일의 이름을 <b>index.html</b>로 바꿉니다.</li>
       <li>깃허브 저장소(<b>lhc1239/ddalkkak</b>)에서 <b>[Add file] → [Upload files]</b>로 덮어쓰기 후 <b>[Commit changes]</b>를 누릅니다.</li>
       <li>1~2분 뒤 아이폰 <b>Safari</b>에서 <b>lhc1239.github.io/ddalkkak/</b>에 접속 → 하단 <b>공유 [↑] → [홈 화면에 추가]</b>!</li>
-      <li>이미 홈 화면에 추가해 두셨다면 앱을 위로 쓸어 완전히 종료했다가 다시 켜면 v5.6로 자동 갱신됩니다.</li>
+      <li>이미 홈 화면에 추가해 두셨다면 앱을 위로 쓸어 완전히 종료했다가 다시 켜면 v5.7로 자동 갱신됩니다.</li>
     </ol>
     <button class="btn-primary" style="margin-top:8px;" onclick="closeInstallModal()">확인</button>
   </div>
@@ -2419,11 +2419,11 @@ function setBaseFocalLen(val) {
 }
 
 function computeDof(f_mm, N, s_m, coc_mm) {
-  const s = s_m * 1000;
+  const s = Math.max(s_m * 1000, f_mm * 1.08);
   const H = (f_mm * f_mm) / (N * coc_mm) + f_mm;
-  const near = (H * s) / (H + (s - f_mm));
-  const far = s >= H ? Infinity : (H * s) / (H - (s - f_mm));
-  return { H_m: H / 1000, near_m: near / 1000, far_m: far === Infinity ? Infinity : far / 1000, total_m: far === Infinity ? Infinity : (far - near) / 1000 };
+  const near = Math.min(s, (H * s) / (H + (s - f_mm)));
+  const far = s >= H ? Infinity : Math.max(s, (H * s) / (H - (s - f_mm)));
+  return { H_m: H / 1000, near_m: near / 1000, far_m: far === Infinity ? Infinity : far / 1000, total_m: far === Infinity ? Infinity : Math.max(0, (far - near) / 1000) };
 }
 function fmtDist(m) {
   if (m === Infinity) return '∞';
@@ -2763,6 +2763,8 @@ function handleMergeFilesSelect(e) {
     return;
   }
 
+  const progW = document.getElementById('exportProgressWrap');
+  if (progW) progW.style.display = 'none';
   const wrap = document.getElementById('mergeThumbsWrap');
   wrap.style.display = 'flex';
   wrap.innerHTML = `<div style="font-size:12px;color:var(--accent);padding:12px;">⏳ ${files.length}장 원본 EXIF 및 밝기 분석 중...</div>`;
@@ -4198,7 +4200,7 @@ const PRESETS_DATA = [
     gear: 'α6400 + 16mm F2.8 (환산 24mm)',
     settings: 'M · F2.8 · 14.0초 · ISO 3200 · WB 4000K',
     tip: '16mm F2.8은 α6400에서 14초까지 별이 점으로 찍힙니다. 4.8m(과초점)에 MF 맞추고 α6400 내장 인터벌(간격 16초 × 30매)로 찍어 스태킹하세요.',
-    apply: () => { selectKit('a6400_16'); state.focusDist = 4.85; state.intervalShutterSec = 14.0; setIntervalShots(30, document.querySelector('#intervalControlsBox .sample-chip')); loadSampleScene('milky_way'); switchTab('meter'); }
+    apply: () => { selectKit('a6400_16'); state.focusDist = 4.85; state.intervalShutterSec = 14.0; setIntervalShots(30, document.querySelector('#intervalControlsBox .sample-chip')); loadSampleScene('milky_way'); switchTab('meter'); switchSubTab('meter', 'meter-main', document.querySelectorAll('#tab-meter .sub-tab-btn')[0]); }
   },
   {
     title: '🌗 일출·야경 셔터 브라케팅 HDR 3매',
@@ -4219,21 +4221,21 @@ const PRESETS_DATA = [
     gear: 'α6400 + 35mm F1.8 (환산 53mm)',
     settings: 'A · F1.8 · ISO AUTO(최소셔터 1/125) · WB 3400K',
     tip: '리얼타임 Eye AF를 켜고 실내 따뜻한 조명에서는 WB를 3400K 부근으로 낮춰주면 피부톤이 노랗게 뜨지 않고 화사해집니다.',
-    apply: () => { selectKit('a6400_35'); loadSampleScene('indoor_cafe'); switchTab('meter'); }
+    apply: () => { selectKit('a6400_35'); loadSampleScene('indoor_cafe'); switchTab('meter'); switchSubTab('meter', 'meter-main', document.querySelectorAll('#tab-meter .sub-tab-btn')[0]); }
   },
   {
     title: '🚗 와인딩·서킷 주행 차량 패닝/트래킹',
     gear: 'α6400 + 55-210mm (100~150mm)',
     settings: 'S · 1/80s ~ 1/125s · AF-C · 리얼타임 트래킹',
     tip: '초점영역을 [트래킹: 확장 플렉시블 스팟]으로 두고 차를 따라 돌리면 α6400의 추적 AF가 차체를 끝까지 잡아줍니다.',
-    apply: () => { state.baseFocal = 120; state.tcEnabled = false; selectKit('a6400_55210', true); loadSampleScene('car_panning'); switchTab('meter'); }
+    apply: () => { state.baseFocal = 120; state.tcEnabled = false; selectKit('a6400_55210', true); loadSampleScene('car_panning'); switchTab('meter'); switchSubTab('meter', 'meter-main', document.querySelectorAll('#tab-meter .sub-tab-btn')[0]); }
   },
   {
     title: '🎬 오즈모 포켓 4 Pro 시네마틱 주간 촬영',
     gear: '포켓 4 Pro (20mm 광각 / 60mm 망원)',
     settings: 'PRO 수동 · 4K 60p · 1/120s · ISO 50~100 + ND',
     tip: '180도 셔터 법칙(60p → 1/120s) 고정 후 마그네틱 ND16~ND64 필터로 노출을 맞추세요.',
-    apply: () => { state.pocketTele = false; selectKit('pocket_20'); switchTab('meter'); }
+    apply: () => { state.pocketTele = false; selectKit('pocket_20'); switchTab('meter'); switchSubTab('meter', 'meter-main', document.querySelectorAll('#tab-meter .sub-tab-btn')[0]); }
   }
 ];
 
@@ -4279,7 +4281,7 @@ function renderA6400BodyGuide() {
 }
 
 // ==================== 9. 노출 삼각형 등가 환산 · 현장 수평/나침반 · 초보 응급처방 (v5.5) ====================
-const TRI_F = [1.8, 2.0, 2.8, 4.0, 5.6, 8.0, 11, 16, 22];
+const TRI_F = [1.4, 1.8, 2.0, 2.8, 3.5, 4.0, 4.5, 5.6, 6.3, 8.0, 11, 16, 22];
 const TRI_S = [
   { l: '30s', v: 30 }, { l: '15s', v: 15 }, { l: '8s', v: 8 }, { l: '4s', v: 4 },
   { l: '2s', v: 2 }, { l: '1s', v: 1 }, { l: '0.5s', v: 0.5 }, { l: '1/4s', v: 1/4 },
@@ -4391,13 +4393,23 @@ function renderTriUI() {
   else { noiseEl.textContent = '노이즈 많음 📈'; noiseEl.style.color = 'var(--danger)'; }
 }
 
-// 현장 나침반 · 고도각 · 수평계 (iOS Safari DeviceOrientation 지원)
+// 현장 나침반 · 고도각 · 수평계 (iOS Safari DeviceOrientation + DeviceMotion 중력벡터 보정)
 let orientListenerBound = false;
+let motionRollDeg = null;
 function openLevelModal() {
   document.getElementById('levelModal').classList.add('open');
 }
 function closeLevelModal() {
   document.getElementById('levelModal').classList.remove('open');
+}
+function handleDeviceMotion(e) {
+  const g = e.accelerationIncludingGravity;
+  if (!g || typeof g.x !== 'number' || typeof g.y !== 'number' || typeof g.z !== 'number') return;
+  const mag = Math.sqrt(g.x * g.x + g.y * g.y + g.z * g.z);
+  if (mag < 2) return;
+  // Left-right roll relative to horizontal plane (immune to Euler beta=90° gimbal lock!)
+  const denom = Math.max(0.1, Math.sqrt(g.y * g.y + g.z * g.z));
+  motionRollDeg = Math.atan2(g.x, denom) * DEG;
 }
 function handleDeviceOrientation(e) {
   let heading = null;
@@ -4407,31 +4419,42 @@ function handleDeviceOrientation(e) {
     heading = (360 - e.alpha) % 360;
   }
   const beta = typeof e.beta === 'number' ? e.beta : 0;   // front-back tilt
-  const gamma = typeof e.gamma === 'number' ? e.gamma : 0; // left-right roll
+  const gamma = typeof e.gamma === 'number' ? e.gamma : 0; // left-right roll (only stable when |beta| < 65°)
 
   if (heading !== null) {
-    const hRound = Math.round(heading) % 360;
+    const hRound = ((Math.round(heading) % 360) + 360) % 360;
     document.getElementById('sensAzVal').textContent = `${azToKoreanDir(hRound)} ${hRound}°`;
   }
-  // When holding phone upright aimed at sky/horizon, beta ~90° is horizon (0° pitch), beta ~180° or 0° varies
   const pitchAlt = Math.max(-90, Math.min(90, Math.round(beta - 90)));
   document.getElementById('sensPitchVal').textContent = `${pitchAlt}°`;
 
-  const rollDeg = Math.round(gamma * 10) / 10;
-  document.getElementById('sensRollVal').textContent = `${rollDeg > 0 ? '+' : ''}${rollDeg.toFixed(1)}°`;
-
-  const clampedRoll = Math.max(-25, Math.min(25, gamma));
-  const pct = 50 + (clampedRoll / 25) * 44;
+  // Prefer gimbal-lock-free gravity roll from DeviceMotion; fall back to gamma only when phone is flat
+  const isGimbalZone = Math.abs(beta) >= 65 && Math.abs(beta) <= 115;
+  const rollRaw = (motionRollDeg !== null) ? motionRollDeg : (isGimbalZone ? null : gamma);
   const bubble = document.getElementById('levelBubble');
   const st = document.getElementById('sensLevelStatus');
+
+  if (rollRaw === null) {
+    document.getElementById('sensRollVal').textContent = '세로조준';
+    bubble.style.left = '50%';
+    bubble.style.background = 'var(--blue)';
+    st.textContent = '📐 수평 측정은 폰을 삼각대에 눕혀주세요';
+    st.style.color = 'var(--blue)';
+    return;
+  }
+
+  const rollDeg = Math.round(rollRaw * 10) / 10;
+  document.getElementById('sensRollVal').textContent = `${rollDeg > 0 ? '+' : ''}${rollDeg.toFixed(1)}°`;
+  const clampedRoll = Math.max(-25, Math.min(25, rollRaw));
+  const pct = 50 + (clampedRoll / 25) * 44;
   bubble.style.left = pct.toFixed(1) + '%';
-  if (Math.abs(gamma) <= 1.2) {
+  if (Math.abs(rollRaw) <= 1.2) {
     bubble.style.background = 'var(--green)';
     st.textContent = '✅ 완벽 수평!';
     st.style.color = 'var(--green)';
   } else {
     bubble.style.background = 'var(--accent)';
-    st.textContent = gamma > 0 ? '◀ 왼쪽으로 살짝 기울이세요' : '오른쪽으로 살짝 기울이세요 ▶';
+    st.textContent = rollRaw > 0 ? '◀ 왼쪽으로 살짝 기울이세요' : '오른쪽으로 살짝 기울이세요 ▶';
     st.style.color = 'var(--accent)';
   }
 }
@@ -4449,8 +4472,14 @@ async function startOrientationSensors() {
         return;
       }
     }
+    if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
+      try { await DeviceMotionEvent.requestPermission(); } catch (err) {}
+    }
     if (!orientListenerBound) {
       window.addEventListener('deviceorientation', handleDeviceOrientation, true);
+      if (typeof DeviceMotionEvent !== 'undefined') {
+        window.addEventListener('devicemotion', handleDeviceMotion, true);
+      }
       orientListenerBound = true;
     }
     btn.textContent = '✅ 센서 작동 중 (폰을 기울여 보세요)';
@@ -4510,7 +4539,7 @@ const SOS_DATA = [
     cause: '환산 543mm 초망원이라 미세한 손떨림이나 AF 헌팅이 그대로 화질 저하로 이어집니다.',
     fix: '1. 삼각대 + 유선 릴리즈 + 렌즈 <b>OSS 끔</b>은 필수입니다.<br>2. <b>MF(수동) + C1 초점 확대</b>로 수동 칼핀 맞추고, 조리개를 <b>F8.0</b>으로 한 스톱 조이면 화질이 확 선명해집니다.',
     actionLabel: '🔭 1.7× 초망원 화각·세팅 확인',
-    action: () => { state.baseFocal = 210; state.tcEnabled = true; selectKit('a6400_55210', true); switchTab('dof'); }
+    action: () => { state.baseFocal = 210; state.tcEnabled = true; selectKit('a6400_55210', true); switchTab('dof'); switchSubTab('dof', 'dof-fov', document.querySelectorAll('#tab-dof .sub-tab-btn')[1]); }
   }
 ];
 
@@ -4536,6 +4565,9 @@ function renderSosCards() {
 
 // --- 10A. Open-Meteo 실시간 구름량 · 습도 · 이슬점(결로 경보) ---
 const wxCache = {};
+let wxReqSeq = 0;
+let mapWxReqSeq = 0;
+
 async function getOpenMeteoData(lat, lon, force) {
   const key = `${lat.toFixed(2)},${lon.toFixed(2)}`;
   const now = Date.now();
@@ -4554,17 +4586,23 @@ function getDewWarningInfo(tempC, dewC, humPct) {
   const delta = tempC - dewC;
   if (delta <= 2.0 || humPct >= 88) {
     return {
+      level: 'danger',
+      shortTag: '🚨결로위험(워머필수)',
       text: `🚨 렌즈 결로 위험 (ΔT ${delta.toFixed(1)}°C · 습도 ${Math.round(humPct)}%) — 렌즈 워머 필수!`,
       bg: 'rgba(248,113,113,0.18)', color: '#fecaca'
     };
   }
   if (delta <= 4.0 || humPct >= 78) {
     return {
+      level: 'warn',
+      shortTag: '⚠️결로주의',
       text: `⚠️ 결로 주의 (ΔT ${delta.toFixed(1)}°C) — 새벽 기온 하강 시 렌즈 워머 권장`,
       bg: 'rgba(243,179,61,0.18)', color: 'var(--accent)'
     };
   }
   return {
+    level: 'safe',
+    shortTag: '✅결로안전',
     text: `✅ 결로 안전 (ΔT ${delta.toFixed(1)}°C) — 렌즈 김서림 걱정 적은 쾌적한 밤`,
     bg: 'rgba(74,222,128,0.14)', color: 'var(--green)'
   };
@@ -4573,17 +4611,19 @@ function getDewWarningInfo(tempC, dewC, humPct) {
 async function fetchLiveWeather(force) {
   const stEl = document.getElementById('wxSummaryStatus');
   const barsEl = document.getElementById('wxNightBars');
+  const dewEl = document.getElementById('wxDewAlert');
   if (!stEl || !barsEl) return;
+  const reqId = ++wxReqSeq;
   const dateStr = document.getElementById('plannerDateInput').value || getTodayKstStr();
   try {
     const data = await getOpenMeteoData(state.lat, state.lon, force);
+    if (reqId !== wxReqSeq) return; // Ignore stale response from rapid date/location switch
     const times = (data.hourly && data.hourly.time) || [];
     const clouds = (data.hourly && data.hourly.cloud_cover) || [];
     const temps = (data.hourly && data.hourly.temperature_2m) || [];
     const hums = (data.hourly && data.hourly.relative_humidity_2m) || [];
     const dews = (data.hourly && data.hourly.dew_point_2m) || [];
 
-    // Find hourly slots for selected night: 18:00, 20:00, 22:00, 00:00, 02:00, 04:00, 06:00
     const [y, m, d] = dateStr.split('-').map(Number);
     const nextDt = new Date(Date.UTC(y, m - 1, d) + 86400000);
     const nextStr = nextDt.toISOString().split('T')[0];
@@ -4599,22 +4639,30 @@ async function fetchLiveWeather(force) {
 
     const matched = targetSlots.map(sl => {
       const idx = times.indexOf(sl.key);
-      return idx >= 0
-        ? { lbl: sl.lbl, c: clouds[idx], t: temps[idx], h: hums[idx], dp: dews[idx] }
-        : null;
+      if (idx < 0) return null;
+      const c = clouds[idx], t = temps[idx], h = hums[idx], dp = dews[idx];
+      if (typeof c !== 'number' || typeof t !== 'number' || typeof h !== 'number' || typeof dp !== 'number') return null;
+      return { lbl: sl.lbl, c, t, h, dp };
     }).filter(Boolean);
 
     if (matched.length === 0) {
       stEl.textContent = '예보 범위(향후 14일) 밖의 날짜입니다. 최근 2주 이내 날짜를 선택하세요.';
+      stEl.style.color = 'var(--text-sub)';
       document.getElementById('wxCloudVal').textContent = '--%';
+      document.getElementById('wxCloudVal').style.color = 'var(--text-sub)';
       document.getElementById('wxTempHumVal').textContent = '--° / --%';
       document.getElementById('wxDewVal').textContent = '--°C';
+      if (dewEl) {
+        dewEl.textContent = '예보 범위 밖 (14일 이내 날짜 선택 시 결로 경보 표시)';
+        dewEl.style.background = 'rgba(255,255,255,0.06)';
+        dewEl.style.color = 'var(--text-sub)';
+      }
       barsEl.innerHTML = '';
       return;
     }
 
     const avgCloud = Math.round(matched.reduce((a, b) => a + b.c, 0) / matched.length);
-    const midSlot = matched[Math.min(2, matched.length - 1)]; // ~22:00 or nearest
+    const midSlot = matched[Math.min(2, matched.length - 1)];
     const minDeltaSlot = matched.reduce((best, cur) => ((cur.t - cur.dp) < (best.t - best.dp) ? cur : best), matched[0]);
 
     document.getElementById('wxCloudVal').textContent = `${avgCloud}%`;
@@ -4631,11 +4679,13 @@ async function fetchLiveWeather(force) {
     stEl.style.color = avgCloud <= 20 ? 'var(--green)' : (avgCloud <= 55 ? 'var(--accent)' : 'var(--danger)');
 
     const dewInfo = getDewWarningInfo(minDeltaSlot.t, minDeltaSlot.dp, minDeltaSlot.h);
-    const dewEl = document.getElementById('wxDewAlert');
-    dewEl.textContent = dewInfo.text;
-    dewEl.style.background = dewInfo.bg;
-    dewEl.style.color = dewInfo.color;
+    if (dewEl) {
+      dewEl.textContent = dewInfo.text;
+      dewEl.style.background = dewInfo.bg;
+      dewEl.style.color = dewInfo.color;
+    }
 
+    barsEl.style.gridTemplateColumns = `repeat(${matched.length}, 1fr)`;
     barsEl.innerHTML = matched.map(sl => {
       const hPx = Math.max(4, Math.round((sl.c / 100) * 34));
       const col = sl.c <= 25 ? '#4ade80' : (sl.c <= 60 ? '#f3b33d' : '#f87171');
@@ -4646,6 +4696,7 @@ async function fetchLiveWeather(force) {
       </div>`;
     }).join('');
   } catch (err) {
+    if (reqId !== wxReqSeq) return;
     stEl.textContent = '📡 오프라인이거나 기상 서버 응답 지연 (인터넷 연결 시 자동 갱신)';
     stEl.style.color = 'var(--text-sub)';
   }
@@ -4654,19 +4705,21 @@ async function fetchLiveWeather(force) {
 async function fetchMapSpotWeather(lat, lon) {
   const el = document.getElementById('mapLiveWxLine');
   if (!el) return;
+  const reqId = ++mapWxReqSeq;
   el.textContent = '☁️ 이 지점 실시간 구름·이슬점 조회 중...';
   try {
     const data = await getOpenMeteoData(lat, lon, false);
+    if (reqId !== mapWxReqSeq) return;
     const cur = data.current;
-    if (!cur) return;
-    const c = Math.round(cur.cloud_cover);
+    if (!cur || typeof cur.temperature_2m !== 'number' || typeof cur.dew_point_2m !== 'number') return;
+    const c = Math.round(cur.cloud_cover || 0);
     const t = cur.temperature_2m;
-    const h = Math.round(cur.relative_humidity_2m);
+    const h = Math.round(cur.relative_humidity_2m || 0);
     const dp = cur.dew_point_2m;
-    const delta = t - dp;
-    const dewTag = (delta <= 2 || h >= 88) ? '🚨결로위험(워머필수)' : (delta <= 4 ? '⚠️결로주의' : '✅결로안전');
-    el.innerHTML = `<b>실시간 기상:</b> 구름 <b>${c}%</b> · 기온 <b>${t.toFixed(1)}°C</b> · 습도 <b>${h}%</b> · 이슬점 <b>${dp.toFixed(1)}°C</b> · <span style="color:${delta<=2?'#fecaca':'var(--green)'};font-weight:800;">${dewTag}</span>`;
+    const dewInfo = getDewWarningInfo(t, dp, h);
+    el.innerHTML = `<b>실시간 기상:</b> 구름 <b>${c}%</b> · 기온 <b>${t.toFixed(1)}°C</b> · 습도 <b>${h}%</b> · 이슬점 <b>${dp.toFixed(1)}°C</b> · <span style="color:${dewInfo.color};font-weight:800;">${dewInfo.shortTag}</span>`;
   } catch (err) {
+    if (reqId !== mapWxReqSeq) return;
     el.textContent = '📡 오프라인 상태 — 기상 정보는 온라인 연결 시 표시됩니다.';
   }
 }
@@ -4698,7 +4751,11 @@ function setVfAspect(asp, chipEl) {
 function renderVfOverlay() {
   const svg = document.getElementById('vfOverlaySvg');
   if (!svg) return;
-  const W = 360, H = 240;
+  const aspParts = vfState.aspect.split(':').map(Number);
+  const targetRatio = (aspParts[0] && aspParts[1]) ? (aspParts[0] / aspParts[1]) : 1.5;
+  const W = 360;
+  const H = Math.round(W / targetRatio);
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   let g = '';
 
   // Subtle horizon line always helpful
@@ -4710,21 +4767,21 @@ function renderVfOverlay() {
     g += `<line x1="0" y1="${H/3}" x2="${W}" y2="${H/3}" stroke="rgba(255,255,255,0.65)" stroke-width="1.2"/>`;
     g += `<line x1="0" y1="${2*H/3}" x2="${W}" y2="${2*H/3}" stroke="rgba(255,255,255,0.65)" stroke-width="1.2"/>`;
     [[W/3,H/3],[2*W/3,H/3],[W/3,2*H/3],[2*W/3,2*H/3]].forEach(([x,y]) => {
-      g += `<circle cx="${x}" cy="${y}" r="5" fill="rgba(243,179,61,0.35)" stroke="#f3b33d" stroke-width="1.8"/>`;
+      g += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5" fill="rgba(243,179,61,0.35)" stroke="#f3b33d" stroke-width="1.8"/>`;
     });
   } else if (vfState.grid === 'golden') {
-    // Fibonacci spiral approximation with 4-way flip transform
+    const sx = W / 360, sy = H / 240;
     const transforms = [
-      '',
-      `translate(${W},0) scale(-1,1)`,
-      `translate(${W},${H}) scale(-1,-1)`,
-      `translate(0,${H}) scale(1,-1)`
+      `scale(${sx.toFixed(4)},${sy.toFixed(4)})`,
+      `translate(${W},0) scale(${(-sx).toFixed(4)},${sy.toFixed(4)})`,
+      `translate(${W},${H}) scale(${(-sx).toFixed(4)},${(-sy).toFixed(4)})`,
+      `translate(0,${H}) scale(${sx.toFixed(4)},${(-sy).toFixed(4)})`
     ];
     g += `<g transform="${transforms[vfState.spiralDir]}">
-      <line x1="222.5" y1="0" x2="222.5" y2="240" stroke="rgba(243,179,61,0.35)" stroke-width="1"/>
-      <line x1="222.5" y1="148.3" x2="360" y2="148.3" stroke="rgba(243,179,61,0.35)" stroke-width="1"/>
-      <path d="M 0 240 A 222.5 240 0 0 1 222.5 0 A 137.5 148.3 0 0 1 360 148.3 A 85 91.7 0 0 1 275 240 A 52.5 56.6 0 0 1 222.5 183.4 A 32.5 35 0 0 1 255 148.3 A 20 21.6 0 0 1 275 170" fill="none" stroke="#f3b33d" stroke-width="2.2"/>
-      <circle cx="262" cy="172" r="5" fill="rgba(243,179,61,0.45)" stroke="#fff" stroke-width="1.5"/>
+      <line x1="222.5" y1="0" x2="222.5" y2="240" stroke="rgba(243,179,61,0.35)" stroke-width="1" vector-effect="non-scaling-stroke"/>
+      <line x1="222.5" y1="148.3" x2="360" y2="148.3" stroke="rgba(243,179,61,0.35)" stroke-width="1" vector-effect="non-scaling-stroke"/>
+      <path d="M 0 240 A 222.5 240 0 0 1 222.5 0 A 137.5 148.3 0 0 1 360 148.3 A 85 91.7 0 0 1 275 240 A 52.5 56.6 0 0 1 222.5 183.4 A 32.5 35 0 0 1 255 148.3 A 20 21.6 0 0 1 275 170" fill="none" stroke="#f3b33d" stroke-width="2.2" vector-effect="non-scaling-stroke"/>
+      <circle cx="262" cy="172" r="5" fill="rgba(243,179,61,0.45)" stroke="#fff" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
     </g>`;
   } else if (vfState.grid === 'diag') {
     g += `<line x1="0" y1="0" x2="${W}" y2="${H}" stroke="rgba(243,179,61,0.7)" stroke-width="1.3"/>`;
@@ -4736,7 +4793,7 @@ function renderVfOverlay() {
     g += `<rect x="${W*0.25}" y="${H*0.25}" width="${W*0.5}" height="${H*0.5}" fill="none" stroke="rgba(255,255,255,0.4)" stroke-dasharray="4,4" stroke-width="1.2"/>`;
   }
 
-  // Show focal length framing guide relative to iPhone main 24mm equivalent!
+  // Show focal length framing guide relative to iPhone main 24mm equivalent (undistorted text & exact proportion!)
   const kit = KITS[state.kitKey];
   const eqF = Math.round(getEffectiveFocal() * kit.crop);
   if (eqF > 26) {
@@ -4744,8 +4801,10 @@ function renderVfOverlay() {
     const bw = W * ratio, bh = H * ratio;
     const bx = (W - bw) / 2, by = (H - bh) / 2;
     g += `<rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" fill="none" stroke="#60a5fa" stroke-width="1.8" stroke-dasharray="5,3"/>`;
-    g += `<rect x="${bx.toFixed(1)}" y="${Math.max(2, by-17).toFixed(1)}" width="118" height="16" rx="4" fill="rgba(0,0,0,0.68)"/>`;
-    g += `<text x="${(bx+5).toFixed(1)}" y="${Math.max(13, by-5).toFixed(1)}" fill="#93c5fd" font-size="9.5" font-weight="800">내 렌즈 환산 ${eqF}mm 영역</text>`;
+    const lblX = Math.max(4, Math.min(W - 122, bx));
+    const lblY = Math.max(2, by - 18);
+    g += `<rect x="${lblX.toFixed(1)}" y="${lblY.toFixed(1)}" width="118" height="16" rx="4" fill="rgba(0,0,0,0.68)"/>`;
+    g += `<text x="${(lblX+5).toFixed(1)}" y="${(lblY+12).toFixed(1)}" fill="#93c5fd" font-size="9.5" font-weight="800">내 렌즈 환산 ${eqF}mm 영역</text>`;
   } else {
     g += `<rect x="6" y="6" width="142" height="18" rx="4" fill="rgba(0,0,0,0.62)"/>`;
     g += `<text x="12" y="18" fill="#f3b33d" font-size="9.5" font-weight="800">전체 화면 ≈ 환산 ${eqF}mm 광각</text>`;
@@ -4824,14 +4883,35 @@ function captureVfSnapshot() {
   const ctx = c.getContext('2d');
   ctx.drawImage(vid, sx, sy, sw, sh, 0, 0, c.width, c.height);
 
-  // Draw chosen rule-of-thirds / center guide subtly onto practice snap
+  // Draw active composition guide cleanly onto practice snapshot
+  ctx.lineWidth = 2;
   if (vfState.grid === 'thirds') {
-    ctx.strokeStyle = 'rgba(243,179,61,0.55)'; ctx.lineWidth = 2;
+    ctx.strokeStyle = 'rgba(243,179,61,0.6)';
     ctx.beginPath();
     ctx.moveTo(c.width/3, 0); ctx.lineTo(c.width/3, c.height);
     ctx.moveTo(2*c.width/3, 0); ctx.lineTo(2*c.width/3, c.height);
     ctx.moveTo(0, c.height/3); ctx.lineTo(c.width, c.height/3);
     ctx.moveTo(0, 2*c.height/3); ctx.lineTo(c.width, 2*c.height/3);
+    ctx.stroke();
+  } else if (vfState.grid === 'diag') {
+    ctx.strokeStyle = 'rgba(243,179,61,0.65)';
+    ctx.beginPath();
+    ctx.moveTo(0, 0); ctx.lineTo(c.width, c.height);
+    ctx.moveTo(c.width, 0); ctx.lineTo(0, c.height);
+    ctx.stroke();
+  } else if (vfState.grid === 'center') {
+    ctx.strokeStyle = 'rgba(74,222,128,0.65)';
+    ctx.beginPath();
+    ctx.moveTo(c.width/2, 0); ctx.lineTo(c.width/2, c.height);
+    ctx.moveTo(0, c.height/2); ctx.lineTo(c.width, c.height/2);
+    ctx.stroke();
+  } else if (vfState.grid === 'golden') {
+    ctx.strokeStyle = 'rgba(243,179,61,0.65)';
+    ctx.beginPath();
+    const gx = vfState.spiralDir === 1 || vfState.spiralDir === 2 ? c.width * (1 - 0.618) : c.width * 0.618;
+    const gy = vfState.spiralDir === 2 || vfState.spiralDir === 3 ? c.height * (1 - 0.618) : c.height * 0.618;
+    ctx.moveTo(gx, 0); ctx.lineTo(gx, c.height);
+    ctx.moveTo(0, gy); ctx.lineTo(c.width, gy);
     ctx.stroke();
   }
   vfState.lastSnapDataUrl = c.toDataURL('image/jpeg', 0.85);
@@ -4867,7 +4947,7 @@ function openLogDb() {
       }
     };
     req.onsuccess = (e) => resolve(e.target.result);
-    req.onerror = (e) => reject(e.target.error);
+    req.onerror = (e) => { logDbPromise = null; reject(e.target.error); };
   });
   return logDbPromise;
 }
@@ -4920,7 +5000,7 @@ function toggleLogForm(forceOpen) {
   f.style.display = open ? 'block' : 'none';
   if (open) {
     document.getElementById('logDateInput').value = getTodayKstStr();
-    if (!document.getElementById('logSpotInput').value) document.getElementById('logSpotInput').value = state.locName || '';
+    document.getElementById('logSpotInput').value = state.locName || '';
     document.getElementById('logGearInput').value = getKitDisplayName();
     const recM = document.getElementById('recModeF').textContent;
     const recS = document.getElementById('recShutter').textContent;
@@ -4929,6 +5009,13 @@ function toggleLogForm(forceOpen) {
     if (!document.getElementById('logSettingsInput').value) {
       document.getElementById('logSettingsInput').value = `${recM} · ${recS} · ISO ${recI} · WB ${recW}`;
     }
+    setLogRating(logDraftState.rating);
+  } else {
+    logDraftState.thumbDataUrl = '';
+    logDraftState.rating = 4;
+    const th = document.getElementById('logDraftThumb');
+    if (th) { th.style.display = 'none'; th.src = ''; }
+    document.getElementById('logSettingsInput').value = '';
   }
 }
 function setLogRating(r) {
@@ -5044,12 +5131,22 @@ async function renderShootLogs() {
 async function exportShootLogsJson() {
   const logs = await dbGetAllLogs();
   if (!logs.length) { alert('백업할 출조 일지가 아직 없습니다.'); return; }
+  const fname = `ddalkkak_logs_${getTodayKstStr()}.json`;
   const blob = new Blob([JSON.stringify(logs, null, 2)], { type: 'application/json' });
+  try {
+    const file = new File([blob], fname, { type: 'application/json' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], title: '딸-깍 출조 일지 백업' });
+      return;
+    }
+  } catch (err) {
+    if (err && err.name === 'AbortError') return;
+  }
+  const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `ddalkkak_logs_${getTodayKstStr()}.json`;
+  a.href = url; a.download = fname;
   document.body.appendChild(a); a.click(); document.body.removeChild(a);
-  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
 }
 
 // --- 10D. 내 렌즈 커스텀 등록기 ---
